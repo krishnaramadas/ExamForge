@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamForge — AI-Powered Mock Exam Coach</title>
+  <meta name="description"
+    content="AI-powered mock exam preparation app. Ingest your study notes or let AI generate questions for any certification or exam." />
+  <link rel="stylesheet" href="style.css" />
+  <!-- PDF parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <!-- DOCX parsing -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+</head>
+
+<body>
+
+  <!-- ═══════════════════════════════════════════════ ONBOARDING ════ -->
+  <div id="onboarding-overlay">
+    <div class="onboarding-card">
+      <div class="onboarding-logo">
+        <span class="big-icon">🎓</span>
+        <h1>ExamForge</h1>
+        <p>Your AI-powered mock exam coach — any certification, any exam.</p>
+      </div>
+
+      <div class="step-indicator">
+        <div class="step-dot active" id="dot-0"></div>
+        <div class="step-dot" id="dot-1"></div>
+        <div class="step-dot" id="dot-2"></div>
+        <div class="step-dot" id="dot-3"></div>
+      </div>
+
+      <!-- Step 0: Connect AI (first thing users see) -->
+      <div class="onboarding-step active" id="ob-step-0">
+        <h2>Connect your AI</h2>
+        <p>Pick a provider and paste your API key. Each friend uses their own key — your data stays private in your
+          browser.</p>
+        <div class="form-group">
+          <label>AI Provider</label>
+          <div class="option-chips" id="ob-provider-chips" style="margin-bottom:10px;">
+            <div class="option-chip selected" onclick="obSelectProvider(this,'openai')">🤖 OpenAI (GPT)</div>
+            <div class="option-chip" onclick="obSelectProvider(this,'gemini')">✨ Google Gemini (Free)</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label id="ob-key-label">OpenAI API Key</label>
+          <input type="password" id="ob-api-key" placeholder="sk-..." />
+          <div class="form-hint" id="ob-key-hint">
+            <a href="https://platform.openai.com/api-keys" target="_blank"
+              style="color:var(--accent-light)">platform.openai.com/api-keys</a> · Stored locally, never shared.
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-ghost btn-block" onclick="obNext(0, true)">Skip for now</button>
+          <button class="btn btn-primary btn-block" onclick="obNext(0, false)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- Step 1: Which exam? -->
+      <div class="onboarding-step" id="ob-step-1">
+        <h2>What are you preparing for?</h2>
+        <p>Tell us your exam or certification so the AI can generate targeted questions.</p>
+        <div class="exam-suggestions">
+          <div
+            style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;width:100%;">
+            ☁️ Google Cloud</div>
+          <span class="suggestion-chip" onclick="fillExam('Google Cloud Professional Cloud Architect')">GCP Cloud
+            Architect</span>
+          <span class="suggestion-chip" onclick="fillExam('Google Cloud Associate Cloud Engineer')">GCP Assoc.
+            Engineer</span>
+          <span class="suggestion-chip" onclick="fillExam('Google Cloud Professional Data Engineer')">GCP Data
+            Engineer</span>
+          <span class="suggestion-chip" onclick="fillExam('Google Cloud Professional Machine Learning Engineer')">GCP ML
+            Engineer</span>
+          <span class="suggestion-chip" onclick="fillExam('Google Cloud Professional Security Engineer')">GCP
+            Security</span>
+          <span class="suggestion-chip" onclick="fillExam('Google Cloud Professional DevOps Engineer')">GCP
+            DevOps</span>
+          <span class="suggestion-chip" onclick="fillExam('Google Cloud Professional Network Engineer')">GCP
+            Network</span>
+          <span class="suggestion-chip" onclick="fillExam('Google Workspace Administrator')">Google Workspace
+            Admin</span>
+
+          <div
+            style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin:8px 0 5px;width:100%;">
+            🌩️ AWS</div>
+          <span class="suggestion-chip" onclick="fillExam('AWS Solutions Architect Associate SAA-C03')">AWS
+            SAA-C03</span>
+          <span class="suggestion-chip" onclick="fillExam('AWS Developer Associate DVA-C02')">AWS Developer</span>
+          <span class="suggestion-chip" onclick="fillExam('AWS SysOps Administrator Associate')">AWS SysOps</span>
+          <span class="suggestion-chip" onclick="fillExam('AWS Solutions Architect Professional')">AWS SA Pro</span>
+          <span class="suggestion-chip" onclick="fillExam('AWS Cloud Practitioner CLF-C02')">AWS Cloud
+            Practitioner</span>
+
+          <div
+            style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin:8px 0 5px;width:100%;">
+            ❄️ Snowflake / Data</div>
+          <span class="suggestion-chip" onclick="fillExam('Snowflake SnowPro Core')">SnowPro Core</span>
+          <span class="suggestion-chip" onclick="fillExam('Snowflake SnowPro Advanced Data Engineer')">SnowPro Data
+            Engineer</span>
+          <span class="suggestion-chip" onclick="fillExam('Databricks Certified Data Engineer Associate')">Databricks
+            DE</span>
+          <span class="suggestion-chip" onclick="fillExam('dbt Certified Analytics Engineer')">dbt Analytics Eng.</span>
+
+          <div
+            style="font-size:10px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin:8px 0 5px;width:100%;">
+            🔷 Azure / Other</div>
+          <span class="suggestion-chip" onclick="fillExam('Microsoft Azure AZ-900 Fundamentals')">Azure AZ-900</span>
+          <span class="suggestion-chip" onclick="fillExam('Microsoft Azure AZ-104 Administrator')">Azure AZ-104</span>
+          <span class="suggestion-chip" onclick="fillExam('Certified Kubernetes Administrator CKA')">CKA</span>
+          <span class="suggestion-chip" onclick="fillExam('PMP Project Management Professional')">PMP</span>
+          <span class="suggestion-chip" onclick="fillExam('CFA Level 1')">CFA Level 1</span>
+          <span class="suggestion-chip" onclick="fillExam('UPSC Civil Services Preliminary Examination')">UPSC
+            IAS</span>
+        </div>
+        <div class="form-group">
+          <label>Exam / Certification Name</label>
+          <input type="text" id="ob-exam-name" placeholder="e.g., AWS Solutions Architect, IELTS, CPA..." />
+          <div class="form-hint">Be specific for better AI-generated questions.</div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-ghost" onclick="obPrev(1)">← Back</button>
+          <button class="btn btn-primary btn-block" onclick="obNext(1)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Study Material -->
+      <div class="onboarding-step" id="ob-step-2">
+        <h2>Do you have study material?</h2>
+        <p>Upload notes, a PDF, or a Word doc — the AI will generate questions from your content. Or skip and let AI use
+          its built-in knowledge of your exam.</p>
+        <div class="form-group">
+          <label>Paste notes (optional)</label>
+          <textarea id="ob-notes" rows="5" placeholder="Paste your notes here..."></textarea>
+        </div>
+        <label
+          style="cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--text-secondary);font-size:13px;border:1px dashed var(--border);padding:10px 16px;border-radius:8px;margin-bottom:16px;justify-content:center;">
+          📁 <span id="ob-file-label">Upload .txt / .md / .pdf / .docx</span>
+          <input type="file" id="ob-file-upload" accept=".txt,.md,.pdf,.docx" style="display:none;"
+            onchange="obLoadFile(event)" />
+        </label>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-ghost" onclick="obPrev(2)">← Back</button>
+          <button class="btn btn-ghost btn-block" onclick="obNext(2, true)">Skip — Use AI Knowledge</button>
+          <button class="btn btn-primary btn-block" onclick="obNext(2, false)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Exam Specs + Launch -->
+      <div class="onboarding-step" id="ob-step-3">
+        <h2>Set up your first exam</h2>
+        <p>Configure your default settings. You can change these any time before starting an exam.</p>
+        <div class="form-group">
+          <label>Questions per session</label>
+          <div class="option-chips" id="ob-count-chips">
+            <div class="option-chip" onclick="obChip('ob-count-chips',this,'obCount',10)">10</div>
+            <div class="option-chip selected" onclick="obChip('ob-count-chips',this,'obCount',20)">20</div>
+            <div class="option-chip" onclick="obChip('ob-count-chips',this,'obCount',30)">30</div>
+            <div class="option-chip" onclick="obChip('ob-count-chips',this,'obCount',50)">50</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Time limit</label>
+          <div class="option-chips" id="ob-time-chips">
+            <div class="option-chip" onclick="obChip('ob-time-chips',this,'obTime',20)">20 min</div>
+            <div class="option-chip selected" onclick="obChip('ob-time-chips',this,'obTime',30)">30 min</div>
+            <div class="option-chip" onclick="obChip('ob-time-chips',this,'obTime',60)">60 min</div>
+            <div class="option-chip" onclick="obChip('ob-time-chips',this,'obTime',90)">90 min</div>
+            <div class="option-chip" onclick="obChip('ob-time-chips',this,'obTime',0)">No Limit</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Difficulty</label>
+          <div class="option-chips" id="ob-diff-chips">
+            <div class="option-chip selected" onclick="obChip('ob-diff-chips',this,'obDiff','mixed')">Mixed</div>
+            <div class="option-chip" onclick="obChip('ob-diff-chips',this,'obDiff','easy')">Easy</div>
+            <div class="option-chip" onclick="obChip('ob-diff-chips',this,'obDiff','medium')">Medium</div>
+            <div class="option-chip" onclick="obChip('ob-diff-chips',this,'obDiff','hard')">Hard</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn btn-ghost" onclick="obPrev(3)">← Back</button>
+          <button class="btn btn-primary btn-block btn-lg" onclick="obFinish()">🚀 Launch ExamForge</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ MAIN APP ═══ -->
+  <div id="app" style="display:none;">
+
+    <!-- Sidebar -->
+    <nav class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-logo">
+          <div class="logo-icon">🎓</div>
+          <span>ExamForge</span>
+        </div>
+        <span class="exam-badge" id="sidebar-exam-name" onclick="showView('settings')"
+          title="Click to change exam">Loading...</span>
+      </div>
+
+      <div class="sidebar-nav">
+        <div class="nav-section-label">Study</div>
+        <div class="nav-item active" id="nav-dashboard" onclick="showView('dashboard')">
+          <span class="nav-icon">🏠</span> Dashboard
+        </div>
+        <div class="nav-item" id="nav-content" onclick="showView('content')">
+          <span class="nav-icon">📚</span> Content Library
+        </div>
+        <div class="nav-item" id="nav-questions" onclick="showView('questions')">
+          <span class="nav-icon">❓</span> Question Bank
+        </div>
+
+        <div class="nav-section-label">Exam</div>
+        <div class="nav-item" id="nav-exam" onclick="showView('exam')">
+          <span class="nav-icon">📝</span> Mock Exam
+        </div>
+        <div class="nav-item" id="nav-results" onclick="showView('results')">
+          <span class="nav-icon">📊</span> Results & History
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="nav-item" id="nav-settings" onclick="showView('settings')">
+          <span class="nav-icon">⚙️</span> Settings
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main content area -->
+    <div class="main">
+
+      <!-- ─── DASHBOARD VIEW ─── -->
+      <div class="view active" id="view-dashboard">
+        <div class="page-header">
+          <h1>Dashboard</h1>
+          <p>Overview of your exam preparation progress</p>
+        </div>
+
+        <div class="welcome-banner" id="dash-banner">
+          <div class="exam-icon">🎯</div>
+          <div>
+            <h2 id="dash-exam-title">Welcome!</h2>
+            <p id="dash-exam-sub">Start by adding content or generating questions from AI knowledge.</p>
+          </div>
+        </div>
+
+        <div class="grid-4" style="margin-bottom:24px;">
+          <div class="card stat-card">
+            <div class="stat-label">Questions</div>
+            <div class="stat-value" id="stat-questions">0</div>
+            <div class="stat-sub">in question bank</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Exams Taken</div>
+            <div class="stat-value" id="stat-exams">0</div>
+            <div class="stat-sub">mock exams completed</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Avg Score</div>
+            <div class="stat-value" id="stat-avg">—</div>
+            <div class="stat-sub">across all exams</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Best Score</div>
+            <div class="stat-value" id="stat-best">—</div>
+            <div class="stat-sub">personal best</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3 style="font-size:14px;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px;">⚡
+              Quick Actions</h3>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <button class="btn btn-primary" onclick="showView('exam')">📝 Start Mock Exam</button>
+              <button class="btn btn-ghost" onclick="showView('content')">📚 Add Study Content</button>
+              <button class="btn btn-ghost" onclick="openGenerateModal()">✨ Generate Questions with AI</button>
+            </div>
+          </div>
+          <div class="card">
+            <h3 style="font-size:14px;font-weight:700;margin-bottom:16px;">📈 Recent Performance</h3>
+            <div id="dash-recent-results">
+              <div class="empty-state" style="padding:20px 0;">
+                <span class="empty-icon" style="font-size:28px;">📊</span>
+                <p style="font-size:13px;">No exams taken yet. <span style="color:var(--accent-light);cursor:pointer;"
+                    onclick="showView('exam')">Start your first mock exam →</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── CONTENT LIBRARY VIEW ─── -->
+      <div class="view" id="view-content">
+        <div class="page-header">
+          <h1>Content Library</h1>
+          <p>Add study notes, paste chapters, or let AI search for exam content</p>
+        </div>
+
+        <div class="content-tabs">
+          <div class="content-tab active" onclick="switchContentTab('paste')">📋 Paste Notes</div>
+          <div class="content-tab" onclick="switchContentTab('ai')">✨ AI Discovery</div>
+          <div class="content-tab" onclick="switchContentTab('library')">📚 My Library</div>
+        </div>
+
+        <!-- Paste Panel -->
+        <div class="content-panel active" id="panel-paste">
+          <div class="card">
+            <div class="form-group">
+              <label>Content Title (optional)</label>
+              <input type="text" id="content-title" placeholder="e.g., Chapter 3 – Virtual Warehouses" />
+            </div>
+            <div class="form-group">
+              <label>Study Notes / Text Content</label>
+              <textarea id="content-text" rows="10"
+                placeholder="Paste your notes, textbook chapters, or any study material here...&#10;&#10;The AI will extract key concepts and generate MCQ questions from this content."></textarea>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <button class="btn btn-primary" onclick="saveContent()">💾 Save Content</button>
+              <button class="btn btn-success" onclick="generateFromContent()">✨ Save & Generate Questions</button>
+              <label style="cursor:pointer;color:var(--text-secondary);font-size:13px;margin-bottom:0;">
+                📁 <input type="file" id="file-upload" accept=".txt,.md,.pdf,.docx" style="display:none;"
+                  onchange="loadFile(event)" /> Upload .txt / .md / .pdf / .docx
+              </label>
+            </div>
+            <div class="ai-generating" id="content-generating">
+              <div class="spinner"></div>
+              <span>AI is reading your content and generating questions...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Discovery Panel -->
+        <div class="content-panel" id="panel-ai">
+          <div class="card">
+            <h3 style="font-size:14px;font-weight:700;margin-bottom:6px;">✨ AI Knowledge Discovery</h3>
+            <p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:16px;">
+              The AI will generate exam-focused MCQ questions based on its knowledge of
+              <strong id="ai-disc-exam-name" style="color:var(--accent-light)">your exam</strong>. Choose a topic or let
+              AI decide.
+            </p>
+            <div class="form-group">
+              <label>Specific Topic / Domain (optional)</label>
+              <input type="text" id="ai-topic"
+                placeholder="e.g., Security & Access Control, Architecture, Data Loading..." />
+              <div class="form-hint">Leave blank to let AI choose the most important topics.</div>
+            </div>
+            <div class="form-group">
+              <label>Number of Questions to Generate</label>
+              <div class="option-chips" id="gen-count-chips">
+                <div class="option-chip selected" onclick="selectGenCount(this, 10)">10</div>
+                <div class="option-chip" onclick="selectGenCount(this, 20)">20</div>
+                <div class="option-chip" onclick="selectGenCount(this, 30)">30</div>
+                <div class="option-chip" onclick="selectGenCount(this, 50)">50</div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Difficulty Mix</label>
+              <div class="option-chips" id="gen-diff-chips">
+                <div class="option-chip selected" onclick="selectGenDiff(this, 'mixed')">Mixed</div>
+                <div class="option-chip" onclick="selectGenDiff(this, 'easy')">Easy</div>
+                <div class="option-chip" onclick="selectGenDiff(this, 'medium')">Medium</div>
+                <div class="option-chip" onclick="selectGenDiff(this, 'hard')">Hard</div>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="aiDiscoverQuestions()">🚀 Generate with AI</button>
+            <div class="ai-generating" id="ai-disc-generating">
+              <div class="spinner"></div>
+              <span id="ai-disc-status">AI is generating questions from its exam knowledge...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Library Panel -->
+        <div class="content-panel" id="panel-library">
+          <div id="content-library-list">
+            <div class="empty-state">
+              <span class="empty-icon">📭</span>
+              <h3>No content yet</h3>
+              <p>Paste your study notes in the "Paste Notes" tab to build your library.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── QUESTION BANK VIEW ─── -->
+      <div class="view" id="view-questions">
+        <div class="page-header">
+          <h1>Question Bank</h1>
+          <p id="qb-count-text">Browse and manage all your practice questions</p>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:16px;">
+          <div class="qb-filters" style="margin-bottom:0;flex:1;">
+            <input type="text" id="qb-search" placeholder="🔍 Search questions..." style="max-width:260px;"
+              oninput="renderQuestions()" />
+            <select id="qb-topic-filter" onchange="renderQuestions()" style="max-width:200px;">
+              <option value="">All Topics</option>
+            </select>
+            <select id="qb-diff-filter" onchange="renderQuestions()" style="max-width:160px;">
+              <option value="">All Difficulties</option>
+              <option value="easy">Easy</option>
+              <option value="medium">Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="openAddQModal()">+ Add Question</button>
+        </div>
+
+        <div id="question-list">
+          <div class="empty-state">
+            <span class="empty-icon">❓</span>
+            <h3>No questions yet</h3>
+            <p>Use Content Library to generate questions from your notes or AI knowledge.</p>
+            <button class="btn btn-primary btn-sm" onclick="showView('content')">Go to Content Library</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── MOCK EXAM VIEW ─── -->
+      <div class="view" id="view-exam">
+
+        <!-- Exam Config (shown when not in active exam) -->
+        <div id="exam-config-panel">
+          <div class="page-header">
+            <h1>Mock Exam</h1>
+            <p>Configure and start a timed practice exam</p>
+          </div>
+
+          <div class="exam-config">
+            <div class="config-section">
+              <h3>⚙️ Exam Settings</h3>
+              <div class="form-group">
+                <label>Number of Questions</label>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                  <div class="option-chips" id="q-count-chips" style="margin-bottom:0;">
+                    <div class="option-chip selected" onclick="selectChip('q-count-chips',this,'qCount',10)">10</div>
+                    <div class="option-chip" onclick="selectChip('q-count-chips',this,'qCount',20)">20</div>
+                    <div class="option-chip" onclick="selectChip('q-count-chips',this,'qCount',30)">30</div>
+                    <div class="option-chip" onclick="selectChip('q-count-chips',this,'qCount',50)">50</div>
+                    <div class="option-chip" onclick="selectChip('q-count-chips',this,'qCount',75)">75</div>
+                    <div class="option-chip" onclick="selectChip('q-count-chips',this,'qCount',100)">100</div>
+                    <div class="option-chip" onclick="selectChip('q-count-chips',this,'qCount','all')">All</div>
+                    <div class="option-chip" onclick="selectChip('q-count-chips',this,'qCount','custom')">Custom...
+                    </div>
+                  </div>
+                  <input type="number" id="q-count-custom" min="1" max="500" placeholder="e.g. 40"
+                    style="display:none;width:100px;" oninput="STATE.qCount='custom'" />
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Time Limit</label>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+                  <div class="option-chips" id="q-time-chips" style="margin-bottom:0;">
+                    <div class="option-chip" onclick="selectChip('q-time-chips',this,'qTime',10)">10 min</div>
+                    <div class="option-chip" onclick="selectChip('q-time-chips',this,'qTime',20)">20 min</div>
+                    <div class="option-chip selected" onclick="selectChip('q-time-chips',this,'qTime',30)">30 min</div>
+                    <div class="option-chip" onclick="selectChip('q-time-chips',this,'qTime',45)">45 min</div>
+                    <div class="option-chip" onclick="selectChip('q-time-chips',this,'qTime',60)">60 min</div>
+                    <div class="option-chip" onclick="selectChip('q-time-chips',this,'qTime',90)">90 min</div>
+                    <div class="option-chip" onclick="selectChip('q-time-chips',this,'qTime',120)">120 min</div>
+                    <div class="option-chip" onclick="selectChip('q-time-chips',this,'qTime',0)">No Limit</div>
+                    <div class="option-chip" onclick="selectChip('q-time-chips',this,'qTime','custom')">Custom...</div>
+                  </div>
+                  <div id="q-time-custom-wrap" style="display:none;display:none;align-items:center;gap:6px;">
+                    <input type="number" id="q-time-custom" min="1" max="600" placeholder="mins" style="width:80px;"
+                      oninput="STATE.qTime='custom'" />
+                    <span style="font-size:12px;color:var(--text-secondary);">minutes</span>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label>Topic Filter</label>
+                <select id="exam-topic-filter">
+                  <option value="">All Topics (Recommended)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Mode</label>
+                <div class="option-chips" id="q-mode-chips">
+                  <div class="option-chip selected" onclick="selectChip('q-mode-chips',this,'qMode','practice')">
+                    Practice (show answers)</div>
+                  <div class="option-chip" onclick="selectChip('q-mode-chips',this,'qMode','exam')">Exam (answers at
+                    end)</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="exam-start-warning" class="card card-accent" style="display:none;margin-bottom:16px;">
+              <p style="color:var(--warning);font-size:13.5px;margin:0;">⚠️ <strong>No questions available.</strong>
+                Please add content or generate questions first.</p>
+            </div>
+
+            <button class="btn btn-primary btn-lg btn-block" onclick="startExam()" id="start-exam-btn">🚀 Start
+              Exam</button>
+          </div>
+        </div>
+
+        <!-- Active Exam (hidden by default, shown during exam) -->
+        <div id="exam-active" style="display:none;flex-direction:column;height:100%;">
+          <div class="exam-topbar">
+            <div>
+              <div class="exam-progress-text">Question <span id="exam-q-num">1</span> of <span
+                  id="exam-q-total">10</span></div>
+            </div>
+            <div class="timer-display" id="timer-display">⏱ 30:00</div>
+            <button class="btn btn-ghost btn-sm" onclick="confirmEndExam()">End Exam</button>
+          </div>
+          <div class="exam-progress-bar">
+            <div class="exam-progress-fill" id="exam-progress-fill" style="width:0%"></div>
+          </div>
+
+          <div style="display:flex;flex:1;overflow:hidden;">
+            <!-- Question palette sidebar -->
+            <div style="width:200px;border-right:1px solid var(--border);padding:20px;overflow-y:auto;flex-shrink:0;">
+              <div
+                style="font-size:11px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;">
+                Questions</div>
+              <div class="question-palette" id="question-palette"></div>
+            </div>
+
+            <!-- Question body -->
+            <div class="exam-body scroll-area" style="flex:1;">
+              <div class="question-number" id="q-label"></div>
+              <div class="question-text" id="q-text"></div>
+              <div class="options-list" id="q-options"></div>
+              <div class="explanation-box" id="q-explanation"></div>
+              <div class="exam-nav">
+                <button class="btn btn-ghost" onclick="navQuestion(-1)" id="btn-prev-q">← Previous</button>
+                <button class="btn btn-ghost" onclick="navQuestion(1)" id="btn-next-q">Next →</button>
+                <button class="btn btn-success" onclick="submitExam()" id="btn-submit-exam"
+                  style="margin-left:auto;display:none;">✅ Submit Exam</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── RESULTS VIEW ─── -->
+      <div class="view" id="view-results">
+        <div class="page-header">
+          <h1>Results & History</h1>
+          <p>Review your performance and track progress over time</p>
+        </div>
+
+        <div id="results-content">
+          <div class="empty-state">
+            <span class="empty-icon">📊</span>
+            <h3>No exams yet</h3>
+            <p>Complete a mock exam to see your results here.</p>
+            <button class="btn btn-primary btn-sm" onclick="showView('exam')">Start Mock Exam</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── SETTINGS VIEW ─── -->
+      <div class="view" id="view-settings">
+        <div class="page-header">
+          <h1>Settings</h1>
+          <p>Configure your exam and API preferences</p>
+        </div>
+
+        <div class="settings-section">
+          <h3>🎯 Exam Configuration</h3>
+          <p>Change which exam you're preparing for. This affects AI question generation.</p>
+          <div class="form-group">
+            <label>Current Exam</label>
+            <div style="display:flex;gap:10px;">
+              <input type="text" id="settings-exam-name" placeholder="e.g., AWS SAA-C03" />
+              <button class="btn btn-primary" onclick="saveExamName()">Save</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3>🤖 AI Configuration</h3>
+          <p>Choose your AI provider and model. The API key is stored only in your browser and sent only to the selected
+            provider.</p>
+          <div class="form-group">
+            <label>AI Provider</label>
+            <div class="option-chips" id="settings-provider-chips" style="margin-bottom:0;">
+              <div class="option-chip" id="chip-openai" onclick="settingsSelectProvider('openai')">🤖 OpenAI (GPT)</div>
+              <div class="option-chip" id="chip-gemini" onclick="settingsSelectProvider('gemini')">✨ Google Gemini</div>
+            </div>
+          </div>
+          <div class="api-key-row">
+            <div class="form-group">
+              <label id="settings-key-label">API Key</label>
+              <input type="password" id="settings-api-key" placeholder="Paste your API key here..." />
+              <div class="form-hint" id="settings-key-hint"></div>
+            </div>
+            <button class="btn btn-primary" onclick="saveApiKey()"
+              style="flex-shrink:0;height:42px;margin-bottom:0;">Save Key</button>
+          </div>
+          <div class="form-group" style="margin-top:14px;">
+            <label>Model</label>
+            <select id="settings-model"></select>
+            <div class="form-hint" id="settings-model-hint">Faster models are cheaper and better for bulk question
+              generation.</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="testApiKey()">🔌 Test Connection</button>
+        </div>
+
+        <div class="settings-section">
+          <h3>🗑️ Data Management</h3>
+          <p>Manage your local question bank and app data.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-ghost btn-sm" onclick="exportData()">📤 Export Questions (JSON)</button>
+            <button class="btn btn-ghost btn-sm" onclick="importDataClick()">📥 Import Questions (JSON)</button>
+            <input type="file" id="import-file" accept=".json" style="display:none;" onchange="importData(event)" />
+            <button class="btn btn-danger btn-sm" onclick="clearAllData()">🗑️ Clear All Data</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end .main -->
+  </div><!-- end #app -->
+
+  <!-- ────────────────────── GENERATE MODAL ────────────────────── -->
+  <div class="modal-overlay" id="generate-modal">
+    <div class="modal-box">
+      <h3>✨ Generate Questions with AI</h3>
+      <p>The AI will create exam-specific MCQ questions based on its knowledge of <strong id="gen-modal-exam"
+          style="color:var(--accent-light)"></strong>.</p>
+      <div class="form-group">
+        <label>Topic (optional)</label>
+        <input type="text" id="gen-modal-topic" placeholder="e.g., Virtual Warehouses, IAM, Security..." />
+      </div>
+      <div class="form-group">
+        <label>Number of Questions</label>
+        <select id="gen-modal-count">
+          <option value="5">5 questions</option>
+          <option value="10" selected>10 questions</option>
+          <option value="20">20 questions</option>
+          <option value="30">30 questions</option>
+        </select>
+      </div>
+      <div class="ai-generating" id="gen-modal-loading">
+        <div class="spinner"></div>
+        <span>Generating...</span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('generate-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="generateFromModal()">🚀 Generate</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ────────────────────── ADD QUESTION MODAL ────────────────────── -->
+  <div class="modal-overlay" id="add-q-modal">
+    <div class="modal-box" style="max-width:600px;">
+      <h3>Add Custom Question</h3>
+      <p>Manually add a question to your question bank.</p>
+      <div class="form-group">
+        <label>Question</label>
+        <textarea id="aq-question" rows="3" placeholder="Enter the question..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Option A</label>
+        <input type="text" id="aq-a" placeholder="Option A" />
+      </div>
+      <div class="form-group">
+        <label>Option B</label>
+        <input type="text" id="aq-b" placeholder="Option B" />
+      </div>
+      <div class="form-group">
+        <label>Option C</label>
+        <input type="text" id="aq-c" placeholder="Option C" />
+      </div>
+      <div class="form-group">
+        <label>Option D</label>
+        <input type="text" id="aq-d" placeholder="Option D" />
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Correct Answer</label>
+          <select id="aq-answer">
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Difficulty</label>
+          <select id="aq-difficulty">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Topic</label>
+        <input type="text" id="aq-topic" placeholder="e.g., Security, Architecture..." />
+      </div>
+      <div class="form-group">
+        <label>Explanation (optional)</label>
+        <textarea id="aq-explanation" rows="2" placeholder="Explain why this answer is correct..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('add-q-modal')">Cancel</button>
+        <button class="btn btn-primary" onclick="saveCustomQuestion()">Add Question</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ────────────────────── CONFIRM MODAL ────────────────────── -->
+  <div class="modal-overlay" id="confirm-modal">
+    <div class="modal-box">
+      <h3 id="confirm-title">Are you sure?</h3>
+      <p id="confirm-msg"></p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" onclick="closeModal('confirm-modal')">Cancel</button>
+        <button class="btn btn-danger" id="confirm-ok-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TOAST CONTAINER ── -->
+  <div id="toast-container"></div>
+
+  <script src="app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,1131 @@
+/**
+ * ExamForge — AI-Powered Mock Exam App
+ * app.js — Core application logic
+ * Supports: OpenAI (GPT) and Google Gemini
+ */
+
+'use strict';
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+const STATE = {
+  examName: '',
+  apiKey: '',
+  provider: 'openai',           // 'openai' | 'gemini'
+  model: 'gpt-4o-mini',
+  questions: [],      // { id, question, options:{A,B,C,D}, answer, topic, difficulty, explanation, source }
+  content: [],        // { id, title, text, addedAt }
+  examHistory: [],    // { id, date, score, total, duration, topicBreakdown, answers[] }
+  session: {
+    active: false,
+    questions: [],
+    answers: {},
+    currentIdx: 0,
+    startTime: null,
+    timeLimit: 30,
+    mode: 'practice',
+    timerInterval: null
+  },
+  qCount: 10,
+  qTime: 30,
+  qMode: 'practice',
+  genCount: 10,
+  genDiff: 'mixed',
+};
+
+// ═══════════════════════════════════════════════════
+// PROVIDER CONFIG
+// ═══════════════════════════════════════════════════
+const PROVIDER_CONFIG = {
+  openai: {
+    label: 'OpenAI API Key',
+    placeholder: 'sk-...',
+    hint: 'Get your key at <a href="https://platform.openai.com/api-keys" target="_blank" style="color:var(--accent-light)">platform.openai.com/api-keys</a>',
+    models: [
+      { value: 'gpt-4o-mini', label: 'gpt-4o-mini — Fast & cheap (recommended)' },
+      { value: 'gpt-4o', label: 'gpt-4o — Smarter, higher quality' },
+      { value: 'gpt-4-turbo', label: 'gpt-4-turbo — Large context' },
+      { value: 'gpt-3.5-turbo', label: 'gpt-3.5-turbo — Fastest, cheapest' },
+    ]
+  },
+  gemini: {
+    label: 'Google Gemini API Key',
+    placeholder: 'AIza...',
+    hint: 'Get your key at <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--accent-light)">aistudio.google.com</a>',
+    models: [
+      { value: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash — Fastest (recommended)' },
+      { value: 'gemini-1.5-flash', label: 'Gemini 1.5 Flash — Fast & capable' },
+      { value: 'gemini-1.5-pro', label: 'Gemini 1.5 Pro — Most capable' },
+    ]
+  }
+};
+
+// ═══════════════════════════════════════════════════
+// STORAGE
+// ═══════════════════════════════════════════════════
+function save() {
+  localStorage.setItem('examforge_examName', STATE.examName);
+  localStorage.setItem('examforge_apiKey', STATE.apiKey);
+  localStorage.setItem('examforge_provider', STATE.provider);
+  localStorage.setItem('examforge_model', STATE.model);
+  localStorage.setItem('examforge_questions', JSON.stringify(STATE.questions));
+  localStorage.setItem('examforge_content', JSON.stringify(STATE.content));
+  localStorage.setItem('examforge_history', JSON.stringify(STATE.examHistory));
+}
+
+function load() {
+  STATE.examName = localStorage.getItem('examforge_examName') || '';
+  STATE.apiKey = localStorage.getItem('examforge_apiKey') || '';
+  STATE.provider = localStorage.getItem('examforge_provider') || 'openai';
+  STATE.model = localStorage.getItem('examforge_model') || 'gpt-4o-mini';
+  try { STATE.questions = JSON.parse(localStorage.getItem('examforge_questions') || '[]'); } catch (e) { STATE.questions = []; }
+  try { STATE.content = JSON.parse(localStorage.getItem('examforge_content') || '[]'); } catch (e) { STATE.content = []; }
+  try { STATE.examHistory = JSON.parse(localStorage.getItem('examforge_history') || '[]'); } catch (e) { STATE.examHistory = []; }
+}
+
+// ═══════════════════════════════════════════════════
+// AI CLIENT — Multi-provider (OpenAI / Gemini)
+// ═══════════════════════════════════════════════════
+async function callAI(userPrompt, systemPrompt = '') {
+  if (!STATE.apiKey) {
+    showToast('⚠️ No API key set. Go to Settings to add your API key.', 'error');
+    throw new Error('No API key');
+  }
+  return STATE.provider === 'gemini'
+    ? callGemini(userPrompt, systemPrompt)
+    : callOpenAI(userPrompt, systemPrompt);
+}
+
+async function callOpenAI(userPrompt, systemPrompt) {
+  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${STATE.apiKey}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      model: STATE.model || 'gpt-4o-mini',
+      max_tokens: 8000,
+      messages: [
+        { role: 'system', content: systemPrompt || 'You are an expert exam question generator and study coach.' },
+        { role: 'user', content: userPrompt }
+      ]
+    })
+  });
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    const msg = err?.error?.message || `HTTP ${response.status}`;
+    showToast(`❌ OpenAI error: ${msg}`, 'error');
+    throw new Error(msg);
+  }
+  const data = await response.json();
+  return data.choices[0].message.content;
+}
+
+async function callGemini(userPrompt, systemPrompt) {
+  const model = STATE.model || 'gemini-2.0-flash';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${STATE.apiKey}`;
+  const body = {
+    contents: [{ parts: [{ text: userPrompt }] }],
+    generationConfig: { maxOutputTokens: 8192 }
+  };
+  if (systemPrompt) body.system_instruction = { parts: [{ text: systemPrompt }] };
+  const response = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!response.ok) {
+    const err = await response.json().catch(() => ({}));
+    const msg = err?.error?.message || `HTTP ${response.status}`;
+    showToast(`❌ Gemini error: ${msg}`, 'error');
+    throw new Error(msg);
+  }
+  const data = await response.json();
+  return data.candidates[0].content.parts[0].text;
+}
+
+// ═══════════════════════════════════════════════════
+// QUESTION GENERATION
+// ═══════════════════════════════════════════════════
+function buildGeneratePrompt({ examName, topic, count, difficulty, noteContent }) {
+  const diffInstruction = difficulty === 'mixed'
+    ? 'Mix of easy, medium, and hard questions'
+    : `All ${difficulty} difficulty questions`;
+
+  const sourceInstruction = noteContent
+    ? `Generate questions STRICTLY based on the following study content:\n\n---\n${noteContent.substring(0, 8000)}\n---`
+    : `Generate questions based on your comprehensive knowledge of the "${examName}" exam/certification. Cover the most important and commonly tested topics.`;
+
+  const topicInstruction = topic ? `Focus specifically on the topic: "${topic}"` : '';
+
+  return `${sourceInstruction}
+
+${topicInstruction}
+
+Generate exactly ${count} multiple-choice questions for the "${examName}" exam.
+${diffInstruction}.
+
+IMPORTANT: Return ONLY a valid JSON array. No markdown, no explanation outside the JSON.
+
+Format:
+[
+  {
+    "question": "Full question text here?",
+    "options": {
+      "A": "First option",
+      "B": "Second option",
+      "C": "Third option",
+      "D": "Fourth option"
+    },
+    "answer": "A",
+    "topic": "Topic name",
+    "difficulty": "easy|medium|hard",
+    "explanation": "Brief explanation of why this answer is correct and others are wrong."
+  }
+]
+
+Rules:
+- Each question must have exactly 4 options (A, B, C, D)
+- The answer field must be a single letter: A, B, C, or D
+- Questions should test understanding, not just memorization
+- Explanations should be educational and clear
+- Ensure answers are factually accurate for the ${examName} exam
+- Make distractors plausible but clearly wrong upon reflection`;
+}
+
+function parseQuestionsFromResponse(text) {
+  let jsonStr = text.trim();
+  jsonStr = jsonStr.replace(/^```(?:json)?\n?/i, '').replace(/\n?```$/i, '').trim();
+  const start = jsonStr.indexOf('[');
+  const end = jsonStr.lastIndexOf(']');
+  if (start === -1 || end === -1) throw new Error('No JSON array found in response');
+  jsonStr = jsonStr.substring(start, end + 1);
+  const parsed = JSON.parse(jsonStr);
+  if (!Array.isArray(parsed)) throw new Error('Response is not an array');
+  return parsed.map((q, i) => ({
+    id: generateId(),
+    question: q.question || `Question ${i + 1}`,
+    options: q.options || { A: '', B: '', C: '', D: '' },
+    answer: (q.answer || 'A').toUpperCase(),
+    topic: q.topic || 'General',
+    difficulty: q.difficulty || 'medium',
+    explanation: q.explanation || '',
+    source: 'ai-generated',
+    addedAt: Date.now()
+  }));
+}
+
+async function generateQuestions({ examName, topic, count, difficulty, noteContent }) {
+  const prompt = buildGeneratePrompt({ examName, topic, count, difficulty, noteContent });
+  const system = `You are an expert ${examName} certification exam question writer. You generate high-quality, accurate MCQ questions in valid JSON format only.`;
+  const response = await callAI(prompt, system);
+  return parseQuestionsFromResponse(response);
+}
+
+// ═══════════════════════════════════════════════════
+// ONBOARDING
+// ═══════════════════════════════════════════════════
+let obNotes = '';
+let obCount = 20, obTime = 30, obDiff = 'mixed';
+
+function fillExam(name) {
+  document.getElementById('ob-exam-name').value = name;
+}
+
+// Step 0: API key  (skipArg=true → skip key)
+// Step 1: Exam name
+// Step 2: Study material (skipArg=true → skip notes)
+// Step 3: Exam specs → obFinish()
+function obNext(currentStep, skipArg) {
+  if (currentStep === 0) {
+    if (!skipArg) {
+      const key = document.getElementById('ob-api-key').value.trim();
+      if (!key) { showToast('Please enter your API key or click "Skip for now".', 'error'); return; }
+      STATE.apiKey = key;
+    }
+    setStep(1);
+  } else if (currentStep === 1) {
+    const val = document.getElementById('ob-exam-name').value.trim();
+    if (!val) { showToast('Please enter your exam name.', 'error'); return; }
+    STATE.examName = val;
+    setStep(2);
+  } else if (currentStep === 2) {
+    obNotes = skipArg ? '' : (document.getElementById('ob-notes').value.trim());
+    setStep(3);
+  }
+}
+
+function obPrev(currentStep) { setStep(currentStep - 1); }
+
+function obChip(groupId, el, varName, value) {
+  document.querySelectorAll(`#${groupId} .option-chip`).forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  if (varName === 'obCount') obCount = value;
+  if (varName === 'obTime') obTime = value;
+  if (varName === 'obDiff') obDiff = value;
+}
+
+async function obLoadFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+  showToast(`⏳ Reading ${file.name}...`, 'success');
+  try {
+    let text = '';
+    if (ext === 'pdf') text = await extractPdfText(file);
+    else if (ext === 'docx') text = await extractDocxText(file);
+    else text = await file.text();
+    document.getElementById('ob-notes').value = text;
+    const lbl = document.getElementById('ob-file-label');
+    if (lbl) lbl.textContent = `✅ ${file.name} (${text.split(' ').length.toLocaleString()} words)`;
+    showToast(`📁 Loaded: ${file.name}`, 'success');
+  } catch (err) {
+    showToast(`❌ Failed to read file: ${err.message}`, 'error');
+  }
+  event.target.value = '';
+}
+
+function obSelectProvider(el, provider) {
+  STATE.provider = provider;
+  STATE.model = PROVIDER_CONFIG[provider].models[0].value;
+  document.querySelectorAll('#ob-provider-chips .option-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const cfg = PROVIDER_CONFIG[provider];
+  const label = document.getElementById('ob-key-label');
+  const hint = document.getElementById('ob-key-hint');
+  const input = document.getElementById('ob-api-key');
+  if (label) label.textContent = cfg.label;
+  if (hint) hint.innerHTML = cfg.hint + '. Stored locally only.';
+  if (input) { input.placeholder = cfg.placeholder; input.value = ''; }
+}
+
+function obFinish() {
+  // Apply exam config from step 3
+  STATE.qCount = obCount;
+  STATE.qTime = obTime;
+  STATE.qMode = 'practice';
+  save();
+  launchApp();
+
+  if (STATE.apiKey) {
+    setTimeout(async () => {
+      showToast('🤖 Generating your first set of questions...', 'success');
+      try {
+        const qs = await generateQuestions({
+          examName: STATE.examName,
+          topic: '',
+          count: obCount,
+          difficulty: obDiff,
+          noteContent: obNotes || null
+        });
+        addQuestionsToBank(qs);
+        showToast(`✅ Generated ${qs.length} questions for ${STATE.examName}!`, 'success');
+        refreshDashboard();
+        renderQuestions();
+      } catch (e) {
+        showToast('Could not auto-generate questions. Use Content Library to generate manually.', 'error');
+      }
+    }, 800);
+  }
+}
+
+function setStep(step) {
+  document.querySelectorAll('.onboarding-step').forEach(el => el.classList.remove('active'));
+  document.getElementById(`ob-step-${step}`)?.classList.add('active');
+  document.querySelectorAll('.step-dot').forEach((d, i) => {
+    d.classList.remove('active', 'done');
+    if (i < step) d.classList.add('done');
+    if (i === step) d.classList.add('active');
+  });
+}
+
+function launchApp() {
+  document.getElementById('onboarding-overlay').style.display = 'none';
+  document.getElementById('app').style.display = 'flex';
+  updateAllUI();
+}
+
+// ═══════════════════════════════════════════════════
+// VIEW NAVIGATION
+// ═══════════════════════════════════════════════════
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const view = document.getElementById(`view-${name}`);
+  const nav = document.getElementById(`nav-${name}`);
+  if (view) view.classList.add('active');
+  if (nav) nav.classList.add('active');
+  if (name === 'questions') renderQuestions();
+  if (name === 'dashboard') refreshDashboard();
+  if (name === 'results') renderResults();
+  if (name === 'content') renderContentLibrary();
+  if (name === 'settings') loadSettings();
+  if (name === 'exam' && !STATE.session.active) updateExamTopicFilter();
+}
+
+// ═══════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════
+function refreshDashboard() {
+  document.getElementById('sidebar-exam-name').textContent = STATE.examName || 'No exam set';
+  document.getElementById('dash-exam-title').textContent = `Preparing for: ${STATE.examName || 'Unknown Exam'}`;
+  document.getElementById('dash-exam-sub').textContent = STATE.questions.length > 0
+    ? `${STATE.questions.length} questions ready. Keep building your bank!`
+    : 'Start by adding content or generating questions from AI knowledge.';
+
+  document.getElementById('stat-questions').textContent = STATE.questions.length;
+  document.getElementById('stat-exams').textContent = STATE.examHistory.length;
+  const scores = STATE.examHistory.map(h => Math.round((h.score / h.total) * 100));
+  document.getElementById('stat-avg').textContent = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) + '%' : '—';
+  document.getElementById('stat-best').textContent = scores.length ? Math.max(...scores) + '%' : '—';
+
+  const container = document.getElementById('dash-recent-results');
+  if (STATE.examHistory.length === 0) {
+    container.innerHTML = `<div class="empty-state" style="padding:20px 0;"><span class="empty-icon" style="font-size:28px;">📊</span><p style="font-size:13px;">No exams taken yet. <span style="color:var(--accent-light);cursor:pointer;" onclick="showView('exam')">Start your first mock exam →</span></p></div>`;
+    return;
+  }
+  const recent = [...STATE.examHistory].reverse().slice(0, 5);
+  container.innerHTML = recent.map(h => {
+    const pct = Math.round((h.score / h.total) * 100);
+    const cls = pct >= 70 ? 'tag-success' : pct >= 50 ? 'tag-warning' : 'tag-danger';
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+      <div><div style="font-size:13px;font-weight:600;">${formatDate(h.date)}</div><div style="font-size:12px;color:var(--text-muted);">${h.total} questions · ${h.duration}</div></div>
+      <span class="tag ${cls}">${pct}%</span>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// CONTENT LIBRARY
+// ═══════════════════════════════════════════════════
+function switchContentTab(tab) {
+  document.querySelectorAll('.content-tab').forEach((t, i) => {
+    t.classList.toggle('active', ['paste', 'ai', 'library'][i] === tab);
+  });
+  document.querySelectorAll('.content-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById(`panel-${tab}`).classList.add('active');
+  if (tab === 'ai') document.getElementById('ai-disc-exam-name').textContent = STATE.examName || 'your exam';
+  if (tab === 'library') renderContentLibrary();
+}
+
+function saveContent() {
+  const title = document.getElementById('content-title').value.trim() || 'Untitled Note';
+  const text = document.getElementById('content-text').value.trim();
+  if (!text) { showToast('Please add some content.', 'error'); return; }
+  STATE.content.push({ id: generateId(), title, text, addedAt: Date.now() });
+  save();
+  showToast(`✅ "${title}" saved to library.`, 'success');
+  document.getElementById('content-title').value = '';
+  document.getElementById('content-text').value = '';
+}
+
+async function generateFromContent() {
+  const title = document.getElementById('content-title').value.trim() || 'Untitled Note';
+  const text = document.getElementById('content-text').value.trim();
+  if (!text) { showToast('Please add some content first.', 'error'); return; }
+  STATE.content.push({ id: generateId(), title, text, addedAt: Date.now() });
+  save();
+  const indicator = document.getElementById('content-generating');
+  indicator.classList.add('show');
+  try {
+    const qs = await generateQuestions({ examName: STATE.examName, topic: '', count: 15, difficulty: 'mixed', noteContent: text });
+    addQuestionsToBank(qs);
+    showToast(`✅ Generated ${qs.length} questions from your content!`, 'success');
+    document.getElementById('content-title').value = '';
+    document.getElementById('content-text').value = '';
+  } catch (e) {
+    showToast('Failed to generate questions. Check your API key.', 'error');
+  } finally {
+    indicator.classList.remove('show');
+  }
+}
+
+async function loadFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const ext = file.name.split('.').pop().toLowerCase();
+  const baseName = file.name.replace(/\.[^.]+$/, '');
+  showToast(`⏳ Reading ${file.name}...`, 'success');
+  try {
+    let text = '';
+    if (ext === 'pdf') text = await extractPdfText(file);
+    else if (ext === 'docx') text = await extractDocxText(file);
+    else text = await file.text();
+    document.getElementById('content-text').value = text;
+    document.getElementById('content-title').value = baseName;
+    showToast(`📁 Loaded: ${file.name} (${text.split(' ').length.toLocaleString()} words)`, 'success');
+  } catch (err) {
+    showToast(`❌ Failed to read file: ${err.message}`, 'error');
+  }
+  event.target.value = '';
+}
+
+async function extractPdfText(file) {
+  const pdfjsLib = window['pdfjs-dist/build/pdf'];
+  if (!pdfjsLib) throw new Error('PDF.js not loaded');
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const arrayBuffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+  let text = '';
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const content = await page.getTextContent();
+    text += content.items.map(i => i.str).join(' ') + '\n\n';
+  }
+  return text.trim();
+}
+
+async function extractDocxText(file) {
+  if (!window.mammoth) throw new Error('Mammoth.js not loaded');
+  const arrayBuffer = await file.arrayBuffer();
+  const result = await mammoth.extractRawText({ arrayBuffer });
+  return result.value.trim();
+}
+
+function renderContentLibrary() {
+  const container = document.getElementById('content-library-list');
+  if (STATE.content.length === 0) {
+    container.innerHTML = `<div class="empty-state"><span class="empty-icon">📭</span><h3>No content yet</h3><p>Paste your study notes in the "Paste Notes" tab.</p></div>`;
+    return;
+  }
+  container.innerHTML = STATE.content.map(item => `
+    <div class="content-item">
+      <div class="content-item-icon">📄</div>
+      <div class="content-item-body">
+        <h4>${escHtml(item.title)}</h4>
+        <p>${escHtml(item.text.substring(0, 140))}...</p>
+      </div>
+      <div class="content-item-actions">
+        <span class="tag tag-accent">${item.text.split(' ').length} words</span>
+        <button class="btn btn-ghost btn-sm" onclick="generateFromSavedContent('${item.id}')">✨ Gen Qs</button>
+        <button class="btn btn-ghost btn-sm" style="color:var(--danger)" onclick="deleteContent('${item.id}')">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+async function generateFromSavedContent(id) {
+  const item = STATE.content.find(c => c.id === id);
+  if (!item) return;
+  showToast('🤖 Generating questions from saved content...', 'success');
+  try {
+    const qs = await generateQuestions({ examName: STATE.examName, topic: '', count: 10, difficulty: 'mixed', noteContent: item.text });
+    addQuestionsToBank(qs);
+    showToast(`✅ Generated ${qs.length} new questions!`, 'success');
+  } catch (e) {
+    showToast('Failed to generate. Check your API key.', 'error');
+  }
+}
+
+function deleteContent(id) {
+  STATE.content = STATE.content.filter(c => c.id !== id);
+  save();
+  renderContentLibrary();
+  showToast('Deleted.', 'success');
+}
+
+// AI Discovery
+let aiDiscGenCount = 10, aiDiscGenDiff = 'mixed';
+function selectGenCount(el, val) {
+  document.querySelectorAll('#gen-count-chips .option-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  aiDiscGenCount = val;
+}
+function selectGenDiff(el, val) {
+  document.querySelectorAll('#gen-diff-chips .option-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  aiDiscGenDiff = val;
+}
+
+async function aiDiscoverQuestions() {
+  const topic = document.getElementById('ai-topic').value.trim();
+  const indicator = document.getElementById('ai-disc-generating');
+  const statusEl = document.getElementById('ai-disc-status');
+  indicator.classList.add('show');
+  statusEl.textContent = `AI is generating ${aiDiscGenCount} questions about ${STATE.examName}...`;
+  try {
+    const qs = await generateQuestions({ examName: STATE.examName, topic, count: aiDiscGenCount, difficulty: aiDiscGenDiff, noteContent: null });
+    addQuestionsToBank(qs);
+    showToast(`✅ Added ${qs.length} new questions from AI knowledge!`, 'success');
+    document.getElementById('ai-topic').value = '';
+    refreshDashboard();
+  } catch (e) {
+    showToast('Failed to generate. Check your API key in Settings.', 'error');
+  } finally {
+    indicator.classList.remove('show');
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// QUESTION BANK
+// ═══════════════════════════════════════════════════
+function addQuestionsToBank(questions) {
+  STATE.questions.push(...questions);
+  save();
+  updateTopicFilters();
+  renderQuestions();
+  refreshDashboard();
+}
+
+function updateTopicFilters() {
+  const topics = [...new Set(STATE.questions.map(q => q.topic))].sort();
+  ['qb-topic-filter', 'exam-topic-filter'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const current = el.value;
+    el.innerHTML = `<option value="">All Topics</option>` + topics.map(t => `<option value="${escHtml(t)}">${escHtml(t)}</option>`).join('');
+    el.value = current;
+  });
+}
+
+function renderQuestions() {
+  document.getElementById('qb-count-text').textContent = `${STATE.questions.length} question${STATE.questions.length !== 1 ? 's' : ''} in your bank`;
+  const search = document.getElementById('qb-search')?.value.toLowerCase() || '';
+  const topicFilter = document.getElementById('qb-topic-filter')?.value || '';
+  const diffFilter = document.getElementById('qb-diff-filter')?.value || '';
+
+  let qs = STATE.questions.filter(q => {
+    if (topicFilter && q.topic !== topicFilter) return false;
+    if (diffFilter && q.difficulty !== diffFilter) return false;
+    if (search && !q.question.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  const container = document.getElementById('question-list');
+  if (qs.length === 0) {
+    container.innerHTML = `<div class="empty-state"><span class="empty-icon">❓</span><h3>${STATE.questions.length === 0 ? 'No questions yet' : 'No matching questions'}</h3><p>${STATE.questions.length === 0 ? 'Use Content Library to generate questions.' : 'Try adjusting your filters.'}</p>${STATE.questions.length === 0 ? '<button class="btn btn-primary btn-sm" onclick="showView(\'content\')">Go to Content Library</button>' : ''}</div>`;
+    return;
+  }
+  container.innerHTML = qs.map(q => {
+    const diffClass = { easy: 'tag-success', medium: 'tag-warning', hard: 'tag-danger' }[q.difficulty] || 'tag-accent';
+    return `<div class="question-item" onclick="toggleQuestionPreview('prev-${q.id}')">
+      <div class="question-item-header">
+        <div class="question-item-q">${escHtml(q.question)}</div>
+        <button class="btn btn-ghost btn-sm" onclick="event.stopPropagation();deleteQuestion('${q.id}')" style="flex-shrink:0;color:var(--danger)">🗑</button>
+      </div>
+      <div class="question-item-footer">
+        <span class="tag tag-accent">📂 ${escHtml(q.topic)}</span>
+        <span class="tag ${diffClass}">${q.difficulty}</span>
+      </div>
+      <div class="question-preview" id="prev-${q.id}">
+        ${['A', 'B', 'C', 'D'].map(l => `
+          <div class="preview-option ${q.answer === l ? 'correct' : ''}">
+            <strong>${l}.</strong> ${escHtml((q.options && q.options[l]) || '')}
+            ${q.answer === l ? ' ✓' : ''}
+          </div>`).join('')}
+        ${q.explanation ? `<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--text-secondary);">💡 ${escHtml(q.explanation)}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleQuestionPreview(id) { document.getElementById(id)?.classList.toggle('open'); }
+function deleteQuestion(id) { STATE.questions = STATE.questions.filter(q => q.id !== id); save(); renderQuestions(); refreshDashboard(); }
+function openAddQModal() { document.getElementById('add-q-modal').classList.add('open'); }
+
+function saveCustomQuestion() {
+  const q = {
+    id: generateId(),
+    question: document.getElementById('aq-question').value.trim(),
+    options: {
+      A: document.getElementById('aq-a').value.trim(),
+      B: document.getElementById('aq-b').value.trim(),
+      C: document.getElementById('aq-c').value.trim(),
+      D: document.getElementById('aq-d').value.trim(),
+    },
+    answer: document.getElementById('aq-answer').value,
+    difficulty: document.getElementById('aq-difficulty').value,
+    topic: document.getElementById('aq-topic').value.trim() || 'General',
+    explanation: document.getElementById('aq-explanation').value.trim(),
+    source: 'manual',
+    addedAt: Date.now()
+  };
+  if (!q.question || !q.options.A || !q.options.B || !q.options.C || !q.options.D) {
+    showToast('Please fill in the question and all 4 options.', 'error'); return;
+  }
+  addQuestionsToBank([q]);
+  closeModal('add-q-modal');
+  showToast('✅ Question added!', 'success');
+  ['aq-question', 'aq-a', 'aq-b', 'aq-c', 'aq-d', 'aq-topic', 'aq-explanation'].forEach(id => document.getElementById(id).value = '');
+}
+
+// ═══════════════════════════════════════════════════
+// EXAM ENGINE
+// ═══════════════════════════════════════════════════
+function updateExamTopicFilter() { updateTopicFilters(); }
+
+function selectChip(groupId, el, stateKey, value) {
+  document.querySelectorAll(`#${groupId} .option-chip`).forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  STATE[stateKey] = value;
+  if (groupId === 'q-count-chips') {
+    const inp = document.getElementById('q-count-custom');
+    inp.style.display = value === 'custom' ? 'block' : 'none';
+    if (value === 'custom') setTimeout(() => inp.focus(), 50);
+  }
+  if (groupId === 'q-time-chips') {
+    const wrap = document.getElementById('q-time-custom-wrap');
+    wrap.style.display = value === 'custom' ? 'flex' : 'none';
+    if (value === 'custom') setTimeout(() => document.getElementById('q-time-custom').focus(), 50);
+  }
+}
+
+function startExam() {
+  // Resolve custom values
+  let resolvedCount = STATE.qCount;
+  let resolvedTime = STATE.qTime;
+  if (STATE.qCount === 'custom') {
+    const val = parseInt(document.getElementById('q-count-custom').value);
+    if (!val || val < 1) { showToast('Please enter a valid number of questions.', 'error'); return; }
+    resolvedCount = val;
+  }
+  if (STATE.qTime === 'custom') {
+    const val = parseInt(document.getElementById('q-time-custom').value);
+    if (!val || val < 1) { showToast('Please enter a valid time in minutes.', 'error'); return; }
+    resolvedTime = val;
+  }
+
+  const topicFilter = document.getElementById('exam-topic-filter').value;
+  let pool = topicFilter ? STATE.questions.filter(q => q.topic === topicFilter) : [...STATE.questions];
+  if (pool.length === 0) { document.getElementById('exam-start-warning').style.display = 'block'; return; }
+  document.getElementById('exam-start-warning').style.display = 'none';
+
+  pool = shuffle(pool);
+  const count = resolvedCount === 'all' ? pool.length : Math.min(resolvedCount, pool.length);
+  const selected = pool.slice(0, count);
+
+  STATE.session = {
+    active: true,
+    questions: selected,
+    answers: {},
+    currentIdx: 0,
+    startTime: Date.now(),
+    timeLimit: resolvedTime,
+    mode: STATE.qMode,
+    timerInterval: null
+  };
+
+  document.getElementById('exam-config-panel').style.display = 'none';
+  document.getElementById('exam-active').style.display = 'flex';
+  document.getElementById('exam-q-total').textContent = selected.length;
+  renderPalette();
+  renderExamQuestion();
+
+  if (resolvedTime > 0) startTimer(resolvedTime * 60);
+  else document.getElementById('timer-display').textContent = '⏱ No Limit';
+}
+
+function startTimer(seconds) {
+  let remaining = seconds;
+  updateTimerDisplay(remaining);
+  STATE.session.timerInterval = setInterval(() => {
+    remaining--;
+    updateTimerDisplay(remaining);
+    const el = document.getElementById('timer-display');
+    if (remaining <= 60) el.className = 'timer-display danger';
+    else if (remaining <= 300) el.className = 'timer-display warning';
+    if (remaining <= 0) {
+      clearInterval(STATE.session.timerInterval);
+      showToast('⏰ Time is up! Auto-submitting...', 'error');
+      setTimeout(submitExam, 1500);
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay(seconds) {
+  const m = Math.floor(seconds / 60).toString().padStart(2, '0');
+  const s = (seconds % 60).toString().padStart(2, '0');
+  document.getElementById('timer-display').textContent = `⏱ ${m}:${s}`;
+}
+
+function renderPalette() {
+  const container = document.getElementById('question-palette');
+  container.innerHTML = STATE.session.questions.map((q, i) => {
+    const answered = STATE.session.answers[q.id] !== undefined;
+    const current = i === STATE.session.currentIdx;
+    return `<div class="palette-btn ${current ? 'current' : answered ? 'answered' : ''}" onclick="jumpToQuestion(${i})">${i + 1}</div>`;
+  }).join('');
+}
+
+function renderExamQuestion() {
+  const session = STATE.session;
+  const q = session.questions[session.currentIdx];
+  const total = session.questions.length;
+  const idx = session.currentIdx;
+  const selectedAnswer = session.answers[q.id];
+
+  document.getElementById('exam-q-num').textContent = idx + 1;
+  document.getElementById('exam-progress-fill').style.width = `${((idx + 1) / total) * 100}%`;
+  document.getElementById('q-label').textContent = `Question ${idx + 1} of ${total}`;
+  document.getElementById('q-text').textContent = q.question;
+
+  const optionsContainer = document.getElementById('q-options');
+  optionsContainer.innerHTML = ['A', 'B', 'C', 'D'].map(letter => {
+    let cls = '';
+    if (session.mode === 'practice' && selectedAnswer) {
+      if (letter === q.answer) cls = 'correct';
+      else if (letter === selectedAnswer && selectedAnswer !== q.answer) cls = 'wrong';
+    } else if (letter === selectedAnswer) cls = 'selected';
+    const disabled = session.mode === 'practice' && selectedAnswer ? 'disabled' : '';
+    return `<button class="option-btn ${cls}" onclick="selectAnswer('${q.id}','${letter}')" ${disabled}>
+      <span class="option-letter">${letter}</span>
+      <span>${escHtml((q.options && q.options[letter]) || '')}</span>
+    </button>`;
+  }).join('');
+
+  const explBox = document.getElementById('q-explanation');
+  if (session.mode === 'practice' && selectedAnswer && q.explanation) {
+    explBox.classList.add('show');
+    const correct = selectedAnswer === q.answer;
+    explBox.innerHTML = `<strong>${correct ? '✅ Correct!' : `❌ Incorrect. Correct answer: ${q.answer}`}</strong><br><br>💡 ${escHtml(q.explanation)}`;
+  } else {
+    explBox.classList.remove('show');
+  }
+
+  document.getElementById('btn-prev-q').disabled = idx === 0;
+  document.getElementById('btn-next-q').style.display = idx < total - 1 ? 'inline-flex' : 'none';
+  document.getElementById('btn-submit-exam').style.display = idx === total - 1 ? 'inline-flex' : 'none';
+  renderPalette();
+}
+
+function selectAnswer(questionId, letter) {
+  if (STATE.session.answers[questionId] !== undefined && STATE.session.mode === 'practice') return;
+  STATE.session.answers[questionId] = letter;
+  renderExamQuestion();
+}
+
+function navQuestion(delta) {
+  const newIdx = STATE.session.currentIdx + delta;
+  if (newIdx >= 0 && newIdx < STATE.session.questions.length) {
+    STATE.session.currentIdx = newIdx;
+    renderExamQuestion();
+  }
+}
+
+function jumpToQuestion(idx) { STATE.session.currentIdx = idx; renderExamQuestion(); }
+
+function confirmEndExam() {
+  showConfirm('End Exam Early?', 'Unanswered questions will be marked wrong.', () => submitExam());
+}
+
+function submitExam() {
+  const session = STATE.session;
+  if (session.timerInterval) clearInterval(session.timerInterval);
+  const duration = Math.round((Date.now() - session.startTime) / 1000);
+  const durationStr = duration < 60 ? `${duration}s` : `${Math.floor(duration / 60)}m ${duration % 60}s`;
+
+  let score = 0;
+  const answers = [];
+  session.questions.forEach(q => {
+    const given = session.answers[q.id] || null;
+    const correct = given === q.answer;
+    if (correct) score++;
+    answers.push({ questionId: q.id, question: q.question, options: q.options, answer: q.answer, given, correct, topic: q.topic, explanation: q.explanation });
+  });
+
+  const topicMap = {};
+  answers.forEach(a => {
+    if (!topicMap[a.topic]) topicMap[a.topic] = { correct: 0, total: 0 };
+    topicMap[a.topic].total++;
+    if (a.correct) topicMap[a.topic].correct++;
+  });
+
+  const histEntry = { id: generateId(), date: Date.now(), score, total: session.questions.length, duration: durationStr, topicBreakdown: topicMap, answers };
+  STATE.examHistory.push(histEntry);
+  STATE.session.active = false;
+  save();
+
+  document.getElementById('exam-config-panel').style.display = 'block';
+  document.getElementById('exam-active').style.display = 'none';
+  showView('results');
+  renderResultDetail(histEntry);
+}
+
+// ═══════════════════════════════════════════════════
+// RESULTS
+// ═══════════════════════════════════════════════════
+let lastResultId = null;
+
+function renderResults() {
+  if (STATE.examHistory.length === 0) {
+    document.getElementById('results-content').innerHTML = `<div class="empty-state"><span class="empty-icon">📊</span><h3>No exams yet</h3><p>Complete a mock exam to see your results here.</p><button class="btn btn-primary btn-sm" onclick="showView('exam')">Start Mock Exam</button></div>`;
+    return;
+  }
+  const target = lastResultId
+    ? STATE.examHistory.find(h => h.id === lastResultId)
+    : STATE.examHistory[STATE.examHistory.length - 1];
+  if (target) renderResultDetail(target);
+}
+
+function renderResultDetail(history) {
+  lastResultId = history.id;
+  const pct = Math.round((history.score / history.total) * 100);
+  const colorClass = pct >= 70 ? 'results-pass' : pct >= 50 ? 'results-ok' : 'results-fail';
+  const circumference = 2 * Math.PI * 60;
+  const offset = circumference - (pct / 100) * circumference;
+
+  let html = `<div class="results-hero">
+    <div class="score-circle">
+      <svg width="140" height="140" viewBox="0 0 140 140">
+        <circle cx="70" cy="70" r="60" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/>
+        <circle cx="70" cy="70" r="60" fill="none"
+          stroke="${pct >= 70 ? 'var(--success)' : pct >= 50 ? 'var(--warning)' : 'var(--danger)'}"
+          stroke-width="10" stroke-linecap="round"
+          stroke-dasharray="${circumference}"
+          stroke-dashoffset="${offset}"
+          style="transition:stroke-dashoffset 1s ease;"/>
+      </svg>
+      <div class="score-circle-inner">
+        <div class="score-number ${colorClass}">${pct}%</div>
+        <div class="score-label">${history.score}/${history.total}</div>
+      </div>
+    </div>
+    <h2 class="${colorClass}" style="font-size:22px;margin-bottom:6px;">${pct >= 70 ? '🎉 Great Work!' : pct >= 50 ? '📈 Keep Practicing!' : '💪 Keep Going!'}</h2>
+    <p style="color:var(--text-secondary);font-size:14px;">Completed in ${history.duration} · ${formatDate(history.date)}</p>
+    <div style="display:flex;gap:10px;justify-content:center;margin-top:16px;">
+      <button class="btn btn-primary btn-sm" onclick="showView('exam')">🔄 Retake Exam</button>
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('results-review').scrollIntoView()">📋 Review Answers</button>
+    </div>
+  </div>`;
+
+  const topics = Object.entries(history.topicBreakdown);
+  if (topics.length > 0) {
+    html += `<div class="card" style="margin-bottom:20px;"><h3 style="font-size:14px;font-weight:700;margin-bottom:16px;">📊 Topic Breakdown</h3>`;
+    topics.forEach(([topic, data]) => {
+      const topicPct = Math.round((data.correct / data.total) * 100);
+      const barClass = topicPct >= 70 ? 'high' : topicPct >= 50 ? 'med' : 'low';
+      html += `<div class="topic-row">
+        <div class="topic-row-header"><span>${escHtml(topic)}</span><span style="color:var(--text-secondary);font-size:12px;">${data.correct}/${data.total} &nbsp; <strong>${topicPct}%</strong></span></div>
+        <div class="topic-bar"><div class="topic-bar-fill ${barClass}" style="width:${topicPct}%"></div></div>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  if (STATE.examHistory.length > 1) {
+    html += `<div class="card" style="margin-bottom:20px;"><h3 style="font-size:14px;font-weight:700;margin-bottom:12px;">📅 Exam History</h3>`;
+    [...STATE.examHistory].reverse().slice(0, 8).forEach(h => {
+      const p = Math.round((h.score / h.total) * 100);
+      const cls = p >= 70 ? 'tag-success' : p >= 50 ? 'tag-warning' : 'tag-danger';
+      html += `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);cursor:pointer;" onclick="renderResultDetail(STATE.examHistory.find(x=>x.id==='${h.id}'))">
+        <span style="font-size:13px;">${formatDate(h.date)} · ${h.total}Qs · ${h.duration}</span>
+        <span class="tag ${cls}">${p}%</span>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `<div id="results-review"><h3 style="font-size:16px;font-weight:700;margin-bottom:16px;">📋 Answer Review</h3>`;
+  history.answers.forEach((a, i) => {
+    html += `<div class="review-item ${a.correct ? 'correct' : 'wrong'}">
+      <div class="review-q">${i + 1}. ${escHtml(a.question)}</div>
+      <div class="review-answer">${a.correct ? '✅' : '❌'} <strong>Your Answer:</strong> ${a.given ? `${a.given}. ${escHtml((a.options && a.options[a.given]) || '')}` : 'Not answered'}</div>
+      ${!a.correct ? `<div class="review-answer" style="color:var(--success)">✓ <strong>Correct:</strong> ${a.answer}. ${escHtml((a.options && a.options[a.answer]) || '')}</div>` : ''}
+      ${a.explanation ? `<div class="review-explanation">💡 ${escHtml(a.explanation)}</div>` : ''}
+    </div>`;
+  });
+  html += `</div>`;
+  document.getElementById('results-content').innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════
+function applyProviderUI(provider) {
+  const cfg = PROVIDER_CONFIG[provider];
+  if (!cfg) return;
+  document.getElementById('chip-openai')?.classList.toggle('selected', provider === 'openai');
+  document.getElementById('chip-gemini')?.classList.toggle('selected', provider === 'gemini');
+  const keyLabel = document.getElementById('settings-key-label');
+  const keyHint = document.getElementById('settings-key-hint');
+  const keyInput = document.getElementById('settings-api-key');
+  if (keyLabel) keyLabel.textContent = cfg.label;
+  if (keyHint) keyHint.innerHTML = cfg.hint;
+  if (keyInput) keyInput.placeholder = cfg.placeholder;
+  const modelSel = document.getElementById('settings-model');
+  if (modelSel) {
+    const current = STATE.model;
+    modelSel.innerHTML = cfg.models.map(m =>
+      `<option value="${m.value}" ${m.value === current ? 'selected' : ''}>${m.label}</option>`
+    ).join('');
+  }
+}
+
+function settingsSelectProvider(provider) {
+  STATE.provider = provider;
+  STATE.model = PROVIDER_CONFIG[provider].models[0].value;
+  applyProviderUI(provider);
+}
+
+function obSelectProvider(el, provider) {
+  STATE.provider = provider;
+  STATE.model = PROVIDER_CONFIG[provider].models[0].value;
+  document.querySelectorAll('#ob-provider-chips .option-chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  const cfg = PROVIDER_CONFIG[provider];
+  const label = document.getElementById('ob-key-label');
+  const hint = document.getElementById('ob-key-hint');
+  const input = document.getElementById('ob-api-key');
+  if (label) label.textContent = cfg.label;
+  if (hint) hint.innerHTML = cfg.hint + '. Stored locally only.';
+  if (input) { input.placeholder = cfg.placeholder; input.value = ''; }
+}
+
+function loadSettings() {
+  document.getElementById('settings-exam-name').value = STATE.examName;
+  document.getElementById('settings-api-key').value = STATE.apiKey;
+  applyProviderUI(STATE.provider);
+}
+
+function saveExamName() {
+  const val = document.getElementById('settings-exam-name').value.trim();
+  if (!val) { showToast('Please enter an exam name.', 'error'); return; }
+  STATE.examName = val;
+  save();
+  refreshDashboard();
+  showToast(`✅ Exam updated to: ${val}`, 'success');
+}
+
+function saveApiKey() {
+  STATE.apiKey = document.getElementById('settings-api-key').value.trim();
+  STATE.model = document.getElementById('settings-model').value;
+  save();
+  showToast(`✅ API key saved (${STATE.provider === 'openai' ? 'OpenAI' : 'Gemini'}).`, 'success');
+}
+
+async function testApiKey() {
+  if (!STATE.apiKey) { showToast('No API key set.', 'error'); return; }
+  showToast('🔌 Testing connection...', 'success');
+  try {
+    const resp = await callAI('Respond with exactly: "Connection successful"');
+    if (resp.includes('Connection successful')) showToast(`✅ ${STATE.provider === 'openai' ? 'OpenAI' : 'Gemini'} connected!`, 'success');
+    else showToast('⚠️ Connected but unexpected response. Key likely valid.', 'success');
+  } catch (e) { /* toast shown in callAI */ }
+}
+
+function exportData() {
+  const data = { examName: STATE.examName, questions: STATE.questions, version: '1.0' };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `examforge-${STATE.examName.replace(/\s+/g, '-')}-questions.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('📤 Questions exported!', 'success');
+}
+
+function importDataClick() { document.getElementById('import-file').click(); }
+
+function importData(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.questions && Array.isArray(data.questions)) {
+        addQuestionsToBank(data.questions);
+        showToast(`✅ Imported ${data.questions.length} questions!`, 'success');
+      } else { showToast('Invalid file format.', 'error'); }
+    } catch (err) { showToast('Failed to parse JSON file.', 'error'); }
+  };
+  reader.readAsText(file);
+}
+
+function clearAllData() {
+  showConfirm('Clear All Data?', 'This will permanently delete your question bank, content library, and exam history.',
+    () => { localStorage.clear(); location.reload(); }
+  );
+}
+
+// ═══════════════════════════════════════════════════
+// GENERATE MODAL
+// ═══════════════════════════════════════════════════
+function openGenerateModal() {
+  document.getElementById('gen-modal-exam').textContent = STATE.examName || 'your exam';
+  document.getElementById('generate-modal').classList.add('open');
+}
+
+async function generateFromModal() {
+  const topic = document.getElementById('gen-modal-topic').value.trim();
+  const count = parseInt(document.getElementById('gen-modal-count').value);
+  const loading = document.getElementById('gen-modal-loading');
+  loading.classList.add('show');
+  try {
+    const qs = await generateQuestions({ examName: STATE.examName, topic, count, difficulty: 'mixed', noteContent: null });
+    addQuestionsToBank(qs);
+    closeModal('generate-modal');
+    showToast(`✅ Generated ${qs.length} new questions!`, 'success');
+    refreshDashboard();
+  } catch (e) { /* toast shown in callAI */ }
+  finally { loading.classList.remove('show'); }
+}
+
+// ═══════════════════════════════════════════════════
+// MODAL HELPERS
+// ═══════════════════════════════════════════════════
+function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+
+function showConfirm(title, msg, onConfirm) {
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-msg').textContent = msg;
+  const btnOk = document.getElementById('confirm-ok-btn');
+  btnOk.onclick = () => { closeModal('confirm-modal'); onConfirm(); };
+  document.getElementById('confirm-modal').classList.add('open');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => { if (e.target === overlay) overlay.classList.remove('open'); });
+});
+
+// ═══════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════
+function showToast(msg, type = 'success') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.innerHTML = `<span>${type === 'error' ? '❌' : '✅'}</span><span>${msg}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3200);
+}
+
+// ═══════════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════════
+function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2, 6); }
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function escHtml(str) {
+  if (!str) return '';
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function formatDate(ts) {
+  return new Date(ts).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function updateAllUI() {
+  refreshDashboard();
+  updateTopicFilters();
+  document.getElementById('ai-disc-exam-name').textContent = STATE.examName || 'your exam';
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+(function init() {
+  load();
+  if (STATE.examName) {
+    document.getElementById('onboarding-overlay').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    updateAllUI();
+    showView('dashboard');
+  }
+  window.STATE = STATE;
+  window.showView = showView;
+  window.renderResultDetail = renderResultDetail;
+})();
