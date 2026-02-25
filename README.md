@@ -3,6 +3,10 @@
 
 > Works entirely in your browser. No server. No install. Just open `index.html`.
 
+## 🎬 Demo
+
+![ExamForge Demo](assets/demo.webp)
+
 ---
 
 ## 🚀 Quick Start
