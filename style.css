@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
 :root {
+  color-scheme: dark;
   --bg-primary: #0a0e1a;
   --bg-secondary: #0f1629;
   --bg-card: rgba(255, 255, 255, 0.04);
@@ -351,7 +352,27 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
 
 textarea { resize: vertical; min-height: 120px; line-height: 1.6; }
 
-select { appearance: none; cursor: pointer; }
+select {
+  appearance: none;
+  cursor: pointer;
+  color-scheme: dark;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+select option, select optgroup {
+  background-color: #0f1629;
+  color: #f1f5f9;
+}
+
+select optgroup {
+  color: #818cf8;
+  font-weight: 700;
+}
 
 label {
   display: block;
