@@ -3,10 +3,6 @@
 
 > Works entirely in your browser. No server. No install. Just open `index.html`.
 
-## 🎬 Demo
-
-![ExamForge Demo](assets/demo.webp)
-
 ---
 
 ## 🚀 Quick Start
@@ -33,13 +29,13 @@ The 4-step onboarding wizard will guide you through everything:
 
 | Step | What happens |
 |------|-------------|
-| 1️⃣ Connect AI | Pick **Groq** (default, free tier), **Google Gemini**, or **OpenAI** and paste your API key |
+| 1️⃣ Connect AI | Pick **Groq**, **Google Gemini**, or **OpenAI** (not locked to one provider) and paste your API key |
 | 2️⃣ Choose Exam | Select from **Anthropic Claude, Databricks, AWS, GCP, Azure, NVIDIA, GitHub, SnowPro, PMP, CFA, UPSC** or enter any custom exam |
 | 3️⃣ Study Material | **Optional** — upload notes (PDF/DOCX/TXT) or skip to use AI knowledge + auto-pulled syllabus |
 | 4️⃣ Exam Config | Set questions per session, time limit, difficulty |
 
-**Get an API key:**
-- **Groq** (free tier! default) → [console.groq.com/keys](https://console.groq.com/keys)
+**Get an API key (use any provider you prefer):**
+- **Groq** (free tier!) → [console.groq.com/keys](https://console.groq.com/keys)
 - **Google Gemini** (free tier!) → [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)
 - **OpenAI** → [platform.openai.com/api-keys](https://platform.openai.com/api-keys)
 
