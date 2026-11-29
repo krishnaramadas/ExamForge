@@ -1,10 +1,53 @@
 /**
  * ExamForge — AI-Powered Mock Exam App
  * app.js — Core application logic
- * Supports: OpenAI (GPT) and Google Gemini
+ * Supports: Groq, Google Gemini, and OpenAI (GPT)
  */
 
 'use strict';
+
+// ═══════════════════════════════════════════════════
+// ERROR LOGGING (writes to logs/examforge.log via server.py + localStorage)
+// ═══════════════════════════════════════════════════
+function logEvent(level, source, message, details = null) {
+  const entry = {
+    timestamp: new Date().toISOString(),
+    level,
+    source,
+    message: String(message || ''),
+    details
+  };
+  try {
+    const existing = JSON.parse(localStorage.getItem('examforge_logs') || '[]');
+    existing.push(entry);
+    if (existing.length > 100) existing.splice(0, existing.length - 100);
+    localStorage.setItem('examforge_logs', JSON.stringify(existing));
+  } catch (e) { /* ignore storage errors */ }
+
+  if (location.protocol.startsWith('http')) {
+    fetch('/api/log', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(entry)
+    }).catch(() => {});
+  }
+}
+
+window.addEventListener('error', event => {
+  logEvent('error', 'window.onerror', event.message || 'Uncaught error', {
+    filename: event.filename,
+    lineno: event.lineno,
+    colno: event.colno,
+    stack: event.error?.stack
+  });
+});
+
+window.addEventListener('unhandledrejection', event => {
+  const reason = event.reason;
+  logEvent('error', 'unhandledrejection', reason?.message || String(reason), {
+    stack: reason?.stack
+  });
+});
 
 // ═══════════════════════════════════════════════════
 // STATE
@@ -12,11 +55,15 @@
 const STATE = {
   examName: '',
   apiKey: '',
-  provider: 'openai',           // 'openai' | 'gemini'
-  model: 'gpt-4o-mini',
+  provider: 'groq',             // 'groq' | 'gemini' | 'openai'
+  model: 'openai/gpt-oss-120b',
   questions: [],      // { id, question, options:{A,B,C,D}, answer, topic, difficulty, explanation, source }
   content: [],        // { id, title, text, addedAt }
   examHistory: [],    // { id, date, score, total, duration, topicBreakdown, answers[] }
+  syllabus: null,     // { updatedAt, overview, domains: [{ name, weight, topics: [] }] }
+  studyPlan: null,    // { daysLeft, hoursPerDay, generatedAt, days: [{ dayLabel, focus, domain, tasks: [{ text, done }] }] }
+  prepConfig: { daysLeft: 14, hoursPerDay: 1 },
+  profiles: {},       // { [examName]: { questions, content, examHistory, syllabus, studyPlan, prepConfig } }
   session: {
     active: false,
     questions: [],
@@ -38,10 +85,26 @@ const STATE = {
 // PROVIDER CONFIG
 // ═══════════════════════════════════════════════════
 const PROVIDER_CONFIG = {
+  groq: {
+    displayName: 'Groq',
+    label: 'Groq API Key',
+    placeholder: 'gsk_...',
+    hint: 'Get your free key at <a href="https://console.groq.com/keys" target="_blank" style="color:var(--accent-light)">console.groq.com/keys</a>',
+    endpoint: 'https://api.groq.com/openai/v1/chat/completions',
+    models: [
+      { value: 'openai/gpt-oss-120b', label: 'GPT OSS 120B — High quality (recommended)' },
+      { value: 'llama-3.3-70b-versatile', label: 'Llama 3.3 70B Versatile — Fast & capable' },
+      { value: 'groq/compound', label: 'Groq Compound — Built-in web search + reasoning' },
+      { value: 'groq/compound-mini', label: 'Groq Compound Mini — Faster built-in web search' },
+      { value: 'llama-3.1-8b-instant', label: 'Llama 3.1 8B Instant — Ultra-fast, lightweight' },
+    ]
+  },
   openai: {
+    displayName: 'OpenAI',
     label: 'OpenAI API Key',
     placeholder: 'sk-...',
     hint: 'Get your key at <a href="https://platform.openai.com/api-keys" target="_blank" style="color:var(--accent-light)">platform.openai.com/api-keys</a>',
+    endpoint: 'https://api.openai.com/v1/chat/completions',
     models: [
       { value: 'gpt-4o-mini', label: 'gpt-4o-mini — Fast & cheap (recommended)' },
       { value: 'gpt-4o', label: 'gpt-4o — Smarter, higher quality' },
@@ -50,6 +113,7 @@ const PROVIDER_CONFIG = {
     ]
   },
   gemini: {
+    displayName: 'Gemini',
     label: 'Google Gemini API Key',
     placeholder: 'AIza...',
     hint: 'Get your key at <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--accent-light)">aistudio.google.com</a>',
@@ -65,6 +129,16 @@ const PROVIDER_CONFIG = {
 // STORAGE
 // ═══════════════════════════════════════════════════
 function save() {
+  if (STATE.examName) {
+    STATE.profiles[STATE.examName] = {
+      questions: STATE.questions,
+      content: STATE.content,
+      examHistory: STATE.examHistory,
+      syllabus: STATE.syllabus,
+      studyPlan: STATE.studyPlan,
+      prepConfig: STATE.prepConfig
+    };
+  }
   localStorage.setItem('examforge_examName', STATE.examName);
   localStorage.setItem('examforge_apiKey', STATE.apiKey);
   localStorage.setItem('examforge_provider', STATE.provider);
@@ -72,40 +146,58 @@ function save() {
   localStorage.setItem('examforge_questions', JSON.stringify(STATE.questions));
   localStorage.setItem('examforge_content', JSON.stringify(STATE.content));
   localStorage.setItem('examforge_history', JSON.stringify(STATE.examHistory));
+  localStorage.setItem('examforge_profiles', JSON.stringify(STATE.profiles));
 }
 
 function load() {
   STATE.examName = localStorage.getItem('examforge_examName') || '';
   STATE.apiKey = localStorage.getItem('examforge_apiKey') || '';
-  STATE.provider = localStorage.getItem('examforge_provider') || 'openai';
-  STATE.model = localStorage.getItem('examforge_model') || 'gpt-4o-mini';
+  STATE.provider = localStorage.getItem('examforge_provider') || 'groq';
+  STATE.model = localStorage.getItem('examforge_model') || PROVIDER_CONFIG[STATE.provider]?.models[0].value || 'openai/gpt-oss-120b';
   try { STATE.questions = JSON.parse(localStorage.getItem('examforge_questions') || '[]'); } catch (e) { STATE.questions = []; }
   try { STATE.content = JSON.parse(localStorage.getItem('examforge_content') || '[]'); } catch (e) { STATE.content = []; }
   try { STATE.examHistory = JSON.parse(localStorage.getItem('examforge_history') || '[]'); } catch (e) { STATE.examHistory = []; }
+  try { STATE.profiles = JSON.parse(localStorage.getItem('examforge_profiles') || '{}'); } catch (e) { STATE.profiles = {}; }
+  if (STATE.examName && !STATE.profiles[STATE.examName]) {
+    STATE.profiles[STATE.examName] = {
+      questions: STATE.questions,
+      content: STATE.content,
+      examHistory: STATE.examHistory,
+      syllabus: null,
+      studyPlan: null,
+      prepConfig: { daysLeft: 14, hoursPerDay: 1 }
+    };
+  }
+  const activeProfile = STATE.examName ? STATE.profiles[STATE.examName] : null;
+  STATE.syllabus = activeProfile?.syllabus || null;
+  STATE.studyPlan = activeProfile?.studyPlan || null;
+  STATE.prepConfig = activeProfile?.prepConfig || { daysLeft: 14, hoursPerDay: 1 };
 }
 
 // ═══════════════════════════════════════════════════
-// AI CLIENT — Multi-provider (OpenAI / Gemini)
+// AI CLIENT — Multi-provider (Groq / Gemini / OpenAI)
 // ═══════════════════════════════════════════════════
 async function callAI(userPrompt, systemPrompt = '') {
   if (!STATE.apiKey) {
     showToast('⚠️ No API key set. Go to Settings to add your API key.', 'error');
     throw new Error('No API key');
   }
-  return STATE.provider === 'gemini'
-    ? callGemini(userPrompt, systemPrompt)
-    : callOpenAI(userPrompt, systemPrompt);
+  if (STATE.provider === 'gemini') {
+    return callGemini(userPrompt, systemPrompt);
+  }
+  const cfg = PROVIDER_CONFIG[STATE.provider] || PROVIDER_CONFIG.groq;
+  return callOpenAICompatible(cfg, userPrompt, systemPrompt);
 }
 
-async function callOpenAI(userPrompt, systemPrompt) {
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+async function callOpenAICompatible(cfg, userPrompt, systemPrompt) {
+  const response = await fetch(cfg.endpoint, {
     method: 'POST',
     headers: {
       'Authorization': `Bearer ${STATE.apiKey}`,
       'Content-Type': 'application/json'
     },
     body: JSON.stringify({
-      model: STATE.model || 'gpt-4o-mini',
+      model: STATE.model || cfg.models[0].value,
       max_tokens: 8000,
       messages: [
         { role: 'system', content: systemPrompt || 'You are an expert exam question generator and study coach.' },
@@ -116,7 +208,8 @@ async function callOpenAI(userPrompt, systemPrompt) {
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
     const msg = err?.error?.message || `HTTP ${response.status}`;
-    showToast(`❌ OpenAI error: ${msg}`, 'error');
+    logEvent('error', cfg.displayName, msg, { status: response.status, model: STATE.model || cfg.models[0].value, endpoint: cfg.endpoint });
+    showToast(`❌ ${cfg.displayName} error: ${msg}`, 'error');
     throw new Error(msg);
   }
   const data = await response.json();
@@ -139,6 +232,7 @@ async function callGemini(userPrompt, systemPrompt) {
   if (!response.ok) {
     const err = await response.json().catch(() => ({}));
     const msg = err?.error?.message || `HTTP ${response.status}`;
+    logEvent('error', 'Gemini', msg, { status: response.status, model });
     showToast(`❌ Gemini error: ${msg}`, 'error');
     throw new Error(msg);
   }
@@ -311,6 +405,7 @@ function obFinish() {
 
   if (STATE.apiKey) {
     setTimeout(async () => {
+      fetchExamSyllabus(STATE.examName);
       showToast('🤖 Generating your first set of questions...', 'success');
       try {
         const qs = await generateQuestions({
@@ -359,6 +454,7 @@ function showView(name) {
   if (nav) nav.classList.add('active');
   if (name === 'questions') renderQuestions();
   if (name === 'dashboard') refreshDashboard();
+  if (name === 'study') renderStudyView();
   if (name === 'results') renderResults();
   if (name === 'content') renderContentLibrary();
   if (name === 'settings') loadSettings();
@@ -369,7 +465,7 @@ function showView(name) {
 // DASHBOARD
 // ═══════════════════════════════════════════════════
 function refreshDashboard() {
-  document.getElementById('sidebar-exam-name').textContent = STATE.examName || 'No exam set';
+  document.getElementById('sidebar-exam-name').textContent = `⇄ ${STATE.examName || 'Select Exam'}`;
   document.getElementById('dash-exam-title').textContent = `Preparing for: ${STATE.examName || 'Unknown Exam'}`;
   document.getElementById('dash-exam-sub').textContent = STATE.questions.length > 0
     ? `${STATE.questions.length} questions ready. Keep building your bank!`
@@ -935,8 +1031,9 @@ function renderResultDetail(history) {
 function applyProviderUI(provider) {
   const cfg = PROVIDER_CONFIG[provider];
   if (!cfg) return;
-  document.getElementById('chip-openai')?.classList.toggle('selected', provider === 'openai');
-  document.getElementById('chip-gemini')?.classList.toggle('selected', provider === 'gemini');
+  Object.keys(PROVIDER_CONFIG).forEach(p => {
+    document.getElementById(`chip-${p}`)?.classList.toggle('selected', provider === p);
+  });
   const keyLabel = document.getElementById('settings-key-label');
   const keyHint = document.getElementById('settings-key-hint');
   const keyInput = document.getElementById('settings-api-key');
@@ -958,20 +1055,6 @@ function settingsSelectProvider(provider) {
   applyProviderUI(provider);
 }
 
-function obSelectProvider(el, provider) {
-  STATE.provider = provider;
-  STATE.model = PROVIDER_CONFIG[provider].models[0].value;
-  document.querySelectorAll('#ob-provider-chips .option-chip').forEach(c => c.classList.remove('selected'));
-  el.classList.add('selected');
-  const cfg = PROVIDER_CONFIG[provider];
-  const label = document.getElementById('ob-key-label');
-  const hint = document.getElementById('ob-key-hint');
-  const input = document.getElementById('ob-api-key');
-  if (label) label.textContent = cfg.label;
-  if (hint) hint.innerHTML = cfg.hint + '. Stored locally only.';
-  if (input) { input.placeholder = cfg.placeholder; input.value = ''; }
-}
-
 function loadSettings() {
   document.getElementById('settings-exam-name').value = STATE.examName;
   document.getElementById('settings-api-key').value = STATE.apiKey;
@@ -981,25 +1064,164 @@ function loadSettings() {
 function saveExamName() {
   const val = document.getElementById('settings-exam-name').value.trim();
   if (!val) { showToast('Please enter an exam name.', 'error'); return; }
-  STATE.examName = val;
-  save();
-  refreshDashboard();
+  switchExamProfile(val, false);
   showToast(`✅ Exam updated to: ${val}`, 'success');
+}
+
+function openExamSwitcher() {
+  renderExamProfilesList();
+  const presetsEl = document.getElementById('exam-presets-list');
+  const selectEl = document.getElementById('switch-exam-select');
+  const obSuggestions = document.querySelector('#ob-step-1 .exam-suggestions');
+
+  if (presetsEl && !presetsEl.dataset.initialized && obSuggestions) {
+    presetsEl.innerHTML = obSuggestions.innerHTML.replace(/fillExam\(/g, 'selectPresetInSwitcher(this,');
+    presetsEl.dataset.initialized = '1';
+  }
+  if (selectEl && !selectEl.dataset.initialized && obSuggestions) {
+    let optionsHtml = '<option value="">-- Choose a preset exam or type custom below --</option>';
+    let currentGroup = '';
+    Array.from(obSuggestions.children).forEach(node => {
+      if (node.tagName === 'DIV') {
+        if (currentGroup) optionsHtml += '</optgroup>';
+        currentGroup = node.textContent.trim();
+        optionsHtml += `<optgroup label="${escHtml(currentGroup)}">`;
+      } else if (node.classList.contains('suggestion-chip')) {
+        const match = (node.getAttribute('onclick') || '').match(/fillExam\('([^']+)'\)/);
+        const fullName = match ? match[1] : node.textContent.trim();
+        optionsHtml += `<option value="${escHtml(fullName)}">${escHtml(fullName)}</option>`;
+      }
+    });
+    if (currentGroup) optionsHtml += '</optgroup>';
+    selectEl.innerHTML = optionsHtml;
+    selectEl.dataset.initialized = '1';
+  }
+
+  document.querySelectorAll('#exam-presets-list .suggestion-chip').forEach(c => c.classList.remove('selected'));
+  if (selectEl) selectEl.value = '';
+  const input = document.getElementById('switch-exam-input');
+  if (input) input.value = '';
+  document.getElementById('exam-switcher-modal')?.classList.add('open');
+}
+
+function selectPresetInSwitcher(el, examName) {
+  document.querySelectorAll('#exam-presets-list .suggestion-chip').forEach(c => c.classList.remove('selected'));
+  el?.classList.add('selected');
+  const input = document.getElementById('switch-exam-input');
+  if (input) input.value = examName;
+  const selectEl = document.getElementById('switch-exam-select');
+  if (selectEl) selectEl.value = examName;
+}
+
+function onSwitchExamSelectChange() {
+  const selectEl = document.getElementById('switch-exam-select');
+  const val = selectEl?.value || '';
+  const input = document.getElementById('switch-exam-input');
+  if (input && val) input.value = val;
+  document.querySelectorAll('#exam-presets-list .suggestion-chip').forEach(c => {
+    const match = (c.getAttribute('onclick') || '').match(/selectPresetInSwitcher\(this,'([^']+)'\)/);
+    c.classList.toggle('selected', Boolean(match && match[1] === val));
+  });
+}
+
+function renderExamProfilesList() {
+  const container = document.getElementById('exam-profiles-list');
+  if (!container) return;
+  const names = Object.keys(STATE.profiles);
+  if (!names.length && STATE.examName) names.push(STATE.examName);
+  if (!names.length) {
+    container.innerHTML = '<div style="font-size:13px;color:var(--text-muted);">No saved exam profiles yet. Pick a preset or enter one below.</div>';
+    return;
+  }
+  container.innerHTML = names.map(name => {
+    const p = STATE.profiles[name] || { questions: [], content: [], examHistory: [] };
+    const isActive = name === STATE.examName;
+    const safeName = escHtml(name).replace(/'/g, '&#39;');
+    return `
+      <div onclick="switchExamProfile('${safeName}')" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:8px;border:1px solid ${isActive ? 'var(--accent)' : 'var(--border)'};background:${isActive ? 'rgba(99,102,241,0.12)' : 'var(--bg-tertiary)'};cursor:pointer;">
+        <div style="min-width:0;">
+          <div style="font-size:14px;font-weight:600;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+            ${isActive ? '✓ ' : ''}${escHtml(name)}
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);">
+            ${p.questions?.length || 0} questions · ${p.content?.length || 0} notes · ${p.examHistory?.length || 0} attempts
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+          ${isActive ? '<span class="badge badge-accent">Active</span>' : `<button class="btn btn-ghost btn-sm" onclick="deleteExamProfile('${safeName}', event)" title="Delete profile">🗑️</button>`}
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function switchExamProfile(examName, closeOnSwitch = true) {
+  const name = (examName || '').trim();
+  if (!name) return;
+  if (STATE.examName) save();
+  STATE.examName = name;
+  const profile = STATE.profiles[name] || { questions: [], content: [], examHistory: [], syllabus: null, studyPlan: null, prepConfig: { daysLeft: 14, hoursPerDay: 1 } };
+  STATE.questions = profile.questions || [];
+  STATE.content = profile.content || [];
+  STATE.examHistory = profile.examHistory || [];
+  STATE.syllabus = profile.syllabus || null;
+  STATE.studyPlan = profile.studyPlan || null;
+  STATE.prepConfig = profile.prepConfig || { daysLeft: 14, hoursPerDay: 1 };
+  save();
+  updateAllUI();
+  renderQuestions();
+  renderContentLibrary();
+  renderResults();
+  renderStudyView();
+  const settingsInput = document.getElementById('settings-exam-name');
+  if (settingsInput) settingsInput.value = STATE.examName;
+  if (closeOnSwitch) {
+    closeModal('exam-switcher-modal');
+    showToast(`🎯 Switched to: ${name}`, 'success');
+  }
+  if (STATE.apiKey && !STATE.syllabus) {
+    fetchExamSyllabus(name);
+  } else if (!STATE.apiKey && !STATE.syllabus && !isPresetExam(name)) {
+    openCustomSyllabusPrompt(name);
+  }
+}
+
+function switchToCustomExam() {
+  const val = document.getElementById('switch-exam-input')?.value.trim();
+  if (!val) { showToast('Please enter an exam name.', 'error'); return; }
+  switchExamProfile(val);
+}
+
+function deleteExamProfile(examName, event) {
+  event?.stopPropagation();
+  if (examName === STATE.examName) {
+    showToast('Switch to another exam before deleting the active profile.', 'error');
+    return;
+  }
+  delete STATE.profiles[examName];
+  save();
+  renderExamProfilesList();
+  showToast(`🗑️ Deleted profile: ${examName}`, 'success');
 }
 
 function saveApiKey() {
   STATE.apiKey = document.getElementById('settings-api-key').value.trim();
   STATE.model = document.getElementById('settings-model').value;
   save();
-  showToast(`✅ API key saved (${STATE.provider === 'openai' ? 'OpenAI' : 'Gemini'}).`, 'success');
+  const name = PROVIDER_CONFIG[STATE.provider]?.displayName || STATE.provider;
+  showToast(`✅ API key saved (${name}).`, 'success');
 }
 
 async function testApiKey() {
+  const keyInput = document.getElementById('settings-api-key');
+  const modelSel = document.getElementById('settings-model');
+  if (keyInput && keyInput.value.trim()) STATE.apiKey = keyInput.value.trim();
+  if (modelSel && modelSel.value) STATE.model = modelSel.value;
   if (!STATE.apiKey) { showToast('No API key set.', 'error'); return; }
   showToast('🔌 Testing connection...', 'success');
   try {
     const resp = await callAI('Respond with exactly: "Connection successful"');
-    if (resp.includes('Connection successful')) showToast(`✅ ${STATE.provider === 'openai' ? 'OpenAI' : 'Gemini'} connected!`, 'success');
+    const name = PROVIDER_CONFIG[STATE.provider]?.displayName || STATE.provider;
+    if (resp.includes('Connection successful')) showToast(`✅ ${name} connected!`, 'success');
     else showToast('⚠️ Connected but unexpected response. Key likely valid.', 'success');
   } catch (e) { /* toast shown in callAI */ }
 }
@@ -1063,6 +1285,321 @@ async function generateFromModal() {
 }
 
 // ═══════════════════════════════════════════════════
+// SYLLABUS & STUDY PLAN
+// ═══════════════════════════════════════════════════
+function parseJsonFromAI(responseText) {
+  let jsonStr = (responseText || '').trim();
+  const fenceMatch = jsonStr.match(/```(?:json)?\s*([\s\S]*?)```/);
+  if (fenceMatch) jsonStr = fenceMatch[1].trim();
+  const objMatch = jsonStr.match(/\{[\s\S]*\}/);
+  if (objMatch) jsonStr = objMatch[0];
+  return JSON.parse(jsonStr);
+}
+
+async function fetchExamSyllabus(examName = STATE.examName, force = false) {
+  if (!examName) return null;
+  if (!STATE.apiKey) {
+    if (force) showToast('⚠️ Add an API key in Settings to pull the latest syllabus.', 'error');
+    if (!STATE.syllabus && !isPresetExam(examName)) openCustomSyllabusPrompt(examName);
+    return null;
+  }
+  if (!force && STATE.syllabus) return STATE.syllabus;
+
+  const loading = document.getElementById('syllabus-loading');
+  loading?.classList.add('show');
+  try {
+    const prompt = `Provide the latest official exam syllabus and domain weights for "${examName}".
+If you do NOT reliably know an official syllabus for "${examName}" (e.g., it is a custom, internal, or unlisted exam), set "unknown": true and "domains": [].
+Return ONLY valid JSON matching this schema:
+{
+  "unknown": false,
+  "overview": "1-2 sentence summary of the latest exam version, format, and passing focus.",
+  "domains": [
+    {
+      "name": "Domain 1: ...",
+      "weight": "25%",
+      "topics": ["Key topic 1", "Key topic 2", "Key topic 3"]
+    }
+  ]
+}
+Include 4 to 7 official domains with realistic weights and 4 to 6 key topics per domain when known.`;
+    const resp = await callAI(prompt, `You are an expert certification advisor who knows the latest official ${examName} exam blueprint.`);
+    const parsed = parseJsonFromAI(resp);
+    if (!parsed || parsed.unknown || !Array.isArray(parsed.domains) || parsed.domains.length === 0) {
+      if (!isPresetExam(examName)) openCustomSyllabusPrompt(examName);
+      else showToast('⚠️ Could not find syllabus automatically. You can enter it manually.', 'error');
+      return null;
+    }
+    STATE.syllabus = {
+      updatedAt: Date.now(),
+      overview: parsed.overview || '',
+      domains: parsed.domains
+    };
+    save();
+    renderSyllabus();
+    showToast(`📋 Loaded latest syllabus for ${examName}!`, 'success');
+    return STATE.syllabus;
+  } catch (e) {
+    logEvent('error', 'fetchExamSyllabus', e.message || 'Failed to pull syllabus', { examName });
+    if (!isPresetExam(examName) && !STATE.syllabus) {
+      openCustomSyllabusPrompt(examName);
+    } else if (force) {
+      showToast('❌ Could not pull syllabus. Check your API key or model in Settings.', 'error');
+    }
+    return null;
+  } finally {
+    loading?.classList.remove('show');
+  }
+}
+
+function isPresetExam(examName) {
+  const obSuggestions = document.querySelector('#ob-step-1 .exam-suggestions');
+  if (!obSuggestions || !examName) return false;
+  const target = examName.trim().toLowerCase();
+  return Array.from(obSuggestions.querySelectorAll('.suggestion-chip')).some(chip => {
+    const match = (chip.getAttribute('onclick') || '').match(/fillExam\('([^']+)'\)/);
+    const fullName = (match ? match[1] : chip.textContent).trim().toLowerCase();
+    return fullName === target;
+  });
+}
+
+function openCustomSyllabusPrompt(examName = STATE.examName) {
+  const nameEl = document.getElementById('custom-syl-exam-name');
+  const textEl = document.getElementById('custom-syl-text');
+  if (nameEl) nameEl.textContent = examName || 'this exam';
+  if (textEl) textEl.value = '';
+  document.getElementById('custom-syllabus-modal')?.classList.add('open');
+}
+
+async function saveCustomSyllabus() {
+  const raw = document.getElementById('custom-syl-text')?.value.trim();
+  if (!raw) { showToast('Please paste or enter your syllabus topics.', 'error'); return; }
+
+  let domains = null;
+  let overview = 'Custom syllabus provided by user.';
+  if (STATE.apiKey) {
+    try {
+      showToast('🤖 Structuring your syllabus...', 'success');
+      const prompt = `Organize this user-provided syllabus for "${STATE.examName}" into structured domains and topics.
+Return ONLY valid JSON:
+{
+  "overview": "1-sentence summary",
+  "domains": [{ "name": "Domain name", "weight": "optional % or empty", "topics": ["topic 1", "topic 2"] }]
+}
+User syllabus:
+${raw.slice(0, 6000)}`;
+      const resp = await callAI(prompt, 'You structure exam syllabi into clean JSON.');
+      const parsed = parseJsonFromAI(resp);
+      if (parsed && Array.isArray(parsed.domains) && parsed.domains.length) {
+        domains = parsed.domains;
+        overview = parsed.overview || overview;
+      }
+    } catch (e) { /* fall back to line parsing */ }
+  }
+
+  if (!domains) {
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    domains = lines.map(line => ({ name: line, weight: '', topics: [line] }));
+  }
+
+  STATE.syllabus = { updatedAt: Date.now(), overview, domains };
+  save();
+  closeModal('custom-syllabus-modal');
+  renderSyllabus();
+  showToast(`✅ Saved syllabus for ${STATE.examName}!`, 'success');
+}
+
+function renderSyllabus() {
+  const container = document.getElementById('syllabus-content');
+  const updatedEl = document.getElementById('syllabus-updated');
+  if (!container) return;
+  if (!STATE.syllabus || !STATE.syllabus.domains?.length) {
+    if (updatedEl) updatedEl.textContent = '';
+    container.innerHTML = `<div class="empty-state" style="padding:20px 0;">
+      <span class="empty-icon" style="font-size:28px;">📋</span>
+      <p style="font-size:13px;">No syllabus loaded yet. Click <strong>🔄 Refresh Syllabus</strong> or enter your own topics.</p>
+      <button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="openCustomSyllabusPrompt()">✍️ Enter / Paste Syllabus</button>
+    </div>`;
+    return;
+  }
+  if (updatedEl) updatedEl.textContent = `Updated ${formatDate(STATE.syllabus.updatedAt)}`;
+  let html = STATE.syllabus.overview
+    ? `<p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:16px;line-height:1.5;">${escHtml(STATE.syllabus.overview)}</p>`
+    : '';
+  html += `<div style="display:flex;flex-direction:column;gap:12px;">`;
+  STATE.syllabus.domains.forEach(d => {
+    const safeDomain = escHtml(d.name || '').replace(/'/g, '&#39;');
+    const topicsHtml = (d.topics || []).map(t => `<span class="suggestion-chip" style="cursor:default;">${escHtml(t)}</span>`).join('');
+    html += `<div style="padding:14px;border-radius:10px;background:var(--bg-tertiary);border:1px solid var(--border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div style="font-size:14px;font-weight:700;color:var(--text-primary);">${escHtml(d.name)}</div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          ${d.weight ? `<span class="badge badge-accent">${escHtml(d.weight)}</span>` : ''}
+          <button class="btn btn-ghost btn-sm" onclick="practiceTopic('${safeDomain}')">✨ Practice Domain</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;">${topicsHtml}</div>
+    </div>`;
+  });
+  html += `</div>`;
+  container.innerHTML = html;
+}
+
+async function practiceTopic(topicName) {
+  if (!STATE.apiKey) {
+    showToast('⚠️ Add an API key in Settings to generate domain questions.', 'error');
+    showView('settings');
+    return;
+  }
+  showToast(`✨ Generating 10 questions for "${topicName}"...`, 'success');
+  try {
+    const qs = await generateQuestions({ examName: STATE.examName, topic: topicName, count: 10, difficulty: 'mixed', noteContent: null });
+    addQuestionsToBank(qs);
+    showToast(`✅ Added ${qs.length} questions on ${topicName}!`, 'success');
+    showView('questions');
+  } catch (e) { /* toast shown in callAI */ }
+}
+
+function selectPrepDays(el, days) {
+  document.querySelectorAll('#prep-days-chips .option-chip').forEach(c => c.classList.remove('selected'));
+  el?.classList.add('selected');
+  STATE.prepConfig.daysLeft = days;
+  const input = document.getElementById('prep-days-input');
+  if (input) input.value = days;
+  save();
+}
+
+function selectPrepHours(el, hours) {
+  document.querySelectorAll('#prep-hours-chips .option-chip').forEach(c => c.classList.remove('selected'));
+  el?.classList.add('selected');
+  STATE.prepConfig.hoursPerDay = hours;
+  save();
+}
+
+async function generateStudyPlan() {
+  if (!STATE.apiKey) {
+    showToast('⚠️ Add an API key in Settings to generate a study plan.', 'error');
+    return;
+  }
+  const daysInput = parseInt(document.getElementById('prep-days-input')?.value || STATE.prepConfig.daysLeft || 14, 10);
+  const daysLeft = Math.max(1, Math.min(365, isNaN(daysInput) ? 14 : daysInput));
+  const hoursPerDay = STATE.prepConfig.hoursPerDay || 1;
+  STATE.prepConfig = { daysLeft, hoursPerDay };
+  save();
+
+  const loading = document.getElementById('study-plan-loading');
+  loading?.classList.add('show');
+  try {
+    if (!STATE.syllabus) await fetchExamSyllabus(STATE.examName);
+    const syllabusSummary = STATE.syllabus?.domains?.length
+      ? STATE.syllabus.domains.map(d => `- ${d.name} (${d.weight || 'N/A'}): ${(d.topics || []).join(', ')}`).join('\n')
+      : `Use the official ${STATE.examName} exam domains.`;
+
+    const prompt = `Create a practical, motivating study plan for "${STATE.examName}" with ${daysLeft} days left and ${hoursPerDay} hour(s) per day available.
+Assume the learner has NO personal notes and relies on this roadmap + AI mock exams.
+Syllabus domains:
+${syllabusSummary}
+
+Group into ${daysLeft <= 10 ? daysLeft : '6 to 10'} clear study blocks/phases covering all ${daysLeft} days (including final mock-exam & review days).
+Return ONLY valid JSON matching this schema:
+{
+  "days": [
+    {
+      "dayLabel": "Day 1" or "Days 1-3",
+      "focus": "Short title of what to master",
+      "domain": "Matching syllabus domain name",
+      "tasks": [
+        { "text": "Specific actionable study or practice task (with time estimate)", "done": false }
+      ]
+    }
+  ]
+}`;
+    const resp = await callAI(prompt, `You are an expert ${examNameSafe(STATE.examName)} study coach.`);
+    const parsed = parseJsonFromAI(resp);
+    if (!parsed || !Array.isArray(parsed.days)) throw new Error('Invalid study plan JSON');
+    STATE.studyPlan = {
+      daysLeft,
+      hoursPerDay,
+      generatedAt: Date.now(),
+      days: parsed.days.map(d => ({
+        dayLabel: d.dayLabel || 'Study Block',
+        focus: d.focus || '',
+        domain: d.domain || '',
+        tasks: (d.tasks || []).map(t => ({ text: typeof t === 'string' ? t : (t.text || ''), done: Boolean(t.done) }))
+      }))
+    };
+    save();
+    renderStudyPlan();
+    showToast(`📅 Generated your ${daysLeft}-day study plan!`, 'success');
+  } catch (e) {
+    logEvent('error', 'generateStudyPlan', e.message || 'Failed to generate study plan');
+    showToast('❌ Failed to generate study plan. Check your API key in Settings.', 'error');
+  } finally {
+    loading?.classList.remove('show');
+  }
+}
+
+function examNameSafe(name) { return (name || 'certification').replace(/"/g, ''); }
+
+function renderStudyPlan() {
+  const container = document.getElementById('study-plan-content');
+  if (!container) return;
+  if (!STATE.studyPlan || !STATE.studyPlan.days?.length) {
+    container.innerHTML = '';
+    return;
+  }
+  const totalTasks = STATE.studyPlan.days.reduce((sum, d) => sum + (d.tasks?.length || 0), 0);
+  const doneTasks = STATE.studyPlan.days.reduce((sum, d) => sum + (d.tasks?.filter(t => t.done).length || 0), 0);
+  const pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+
+  let html = `<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+      <div>
+        <h3 style="font-size:15px;font-weight:700;">🗺️ Your ${STATE.studyPlan.daysLeft}-Day Roadmap (${STATE.studyPlan.hoursPerDay} hr/day)</h3>
+        <div style="font-size:12px;color:var(--text-muted);">${doneTasks} of ${totalTasks} tasks completed (${pct}%)</div>
+      </div>
+      <span class="badge badge-success">${pct}% Complete</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;">`;
+
+  STATE.studyPlan.days.forEach((day, dIdx) => {
+    const safeDomain = escHtml(day.domain || day.focus || '').replace(/'/g, '&#39;');
+    const tasksHtml = (day.tasks || []).map((t, tIdx) => `
+      <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13.5px;color:${t.done ? 'var(--text-muted)' : 'var(--text-secondary)'};text-decoration:${t.done ? 'line-through' : 'none'};margin-bottom:6px;">
+        <input type="checkbox" ${t.done ? 'checked' : ''} onchange="togglePlanTask(${dIdx}, ${tIdx})" style="width:auto;margin-top:3px;accent-color:var(--accent);" />
+        <span>${escHtml(t.text)}</span>
+      </label>`).join('');
+    html += `<div style="padding:14px;border-radius:10px;background:var(--bg-tertiary);border:1px solid var(--border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+        <div>
+          <span class="badge badge-accent" style="margin-right:8px;">${escHtml(day.dayLabel)}</span>
+          <strong style="font-size:14px;color:var(--text-primary);">${escHtml(day.focus)}</strong>
+        </div>
+        ${safeDomain ? `<button class="btn btn-ghost btn-sm" onclick="practiceTopic('${safeDomain}')">📝 Practice Focus</button>` : ''}
+      </div>
+      <div>${tasksHtml}</div>
+    </div>`;
+  });
+  html += `</div></div>`;
+  container.innerHTML = html;
+}
+
+function togglePlanTask(dayIdx, taskIdx) {
+  const task = STATE.studyPlan?.days?.[dayIdx]?.tasks?.[taskIdx];
+  if (!task) return;
+  task.done = !task.done;
+  save();
+  renderStudyPlan();
+}
+
+function renderStudyView() {
+  const daysInput = document.getElementById('prep-days-input');
+  if (daysInput && STATE.prepConfig?.daysLeft) daysInput.value = STATE.prepConfig.daysLeft;
+  renderSyllabus();
+  renderStudyPlan();
+}
+
+// ═══════════════════════════════════════════════════
 // MODAL HELPERS
 // ═══════════════════════════════════════════════════
 function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
@@ -1083,6 +1620,7 @@ document.querySelectorAll('.modal-overlay').forEach(overlay => {
 // TOAST
 // ═══════════════════════════════════════════════════
 function showToast(msg, type = 'success') {
+  if (type === 'error') logEvent('error', 'toast', msg);
   const container = document.getElementById('toast-container');
   const toast = document.createElement('div');
   toast.className = `toast ${type}`;
