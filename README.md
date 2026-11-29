@@ -31,7 +31,7 @@ The 4-step onboarding wizard will guide you through everything:
 |------|-------------|
 | 1️⃣ Connect AI | Pick **Groq**, **Google Gemini**, or **OpenAI** (not locked to one provider) and paste your API key |
 | 2️⃣ Choose Exam | Select from **Anthropic Claude, Databricks, AWS, GCP, Azure, NVIDIA, GitHub, SnowPro, PMP, CFA, UPSC** or enter any custom exam |
-| 3️⃣ Study Material | **Optional** — upload notes (PDF/DOCX/TXT) or skip to use AI knowledge + auto-pulled syllabus |
+| 3️⃣ Study Material | **Optional** — upload notes (PDF/DOCX/TXT) or skip to use AI knowledge + auto-pulled curriculum |
 | 4️⃣ Exam Config | Set questions per session, time limit, difficulty |
 
 **Get an API key (use any provider you prefer):**
@@ -45,11 +45,11 @@ The 4-step onboarding wizard will guide you through everything:
 
 ## ✨ Features
 
-- 🎯 **Multi-exam profiles & switcher** — Switch between exams anytime from the sidebar (`⇄`) via dropdown, presets, or custom exam; each profile keeps its own questions, syllabus, study plan, notes, and history
-- 📋 **Auto-pulled latest syllabus** — Automatically fetches official exam domains, weights, and key topics when an exam is selected (or prompts you to paste topics for unlisted custom exams)
+- 🎯 **Multi-exam profiles & switcher** — Switch between exams anytime from the sidebar (`⇄`) via dropdown, presets, or custom exam; each profile keeps its own questions, curriculum, study plan, notes, and history
+- 📋 **Auto-pulled latest curriculum** — Automatically fetches official exam domains, weights, question pattern, and key topics when an exam is selected (or lets you upload/paste a curriculum for custom exams)
 - 📅 **Personalized study plan** — Generates a day-by-day prep roadmap tailored to your **days left** and **daily study hours**, with progress checkboxes and one-click domain practice
 - 🧠 **Latest AI & Data certifications** — Includes Anthropic Claude (`CCAO-F`, `CCDV-F`, `CCAR-F`, `CCAR-P`), Databricks (`GenAI Engineer`, `Context Engineer`, `DE`, `ML`), AWS AI (`AIF-C01`, `MLA-C02`, `AIP-C01`, `AIB-C01`), Azure AI (`AI-901`, `AI-103`, `AI-200`, `AI-300`), GitHub `GH-600`, and NVIDIA (`NCA-GENL`, `NCP-AAI`, `NCP-AIO`)
-- 📂 **Personal notes optional** — Upload PDF, DOCX, TXT if you have them, or skip completely and prep from AI syllabus + mock exams
+- 📂 **Personal notes optional** — Upload PDF, DOCX, TXT if you have them, or skip completely and prep from AI curriculum + mock exams
 - ✨ **AI Discovery** — Generate questions from AI's exam knowledge (including `groq/compound` models with built-in web search)
 - ⏱️ **Timed mock exams** — Custom question count, time limit, difficulty
 - 🧭 **Question palette** — Jump between questions, track answered/unanswered
@@ -64,8 +64,8 @@ The 4-step onboarding wizard will guide you through everything:
 
 | File | Purpose |
 |------|---------|
-| `index.html` | App structure, onboarding, syllabus/plan view, exam switcher & modals |
-| `app.js` | AI client (Groq/Gemini/OpenAI), exam engine, profiles, syllabus & study plan logic |
+| `index.html` | App structure, onboarding, curriculum/plan view, exam switcher & modals |
+| `app.js` | AI client (Groq/Gemini/OpenAI), exam engine, profiles, curriculum & study plan logic |
 | `style.css` | Full design system & scrollable layout |
 | `server.py` | Optional local HTTP server with client error logging to `logs/examforge.log` |
 

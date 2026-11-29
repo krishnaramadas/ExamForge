@@ -560,17 +560,20 @@ async function generateFromContent() {
   }
 }
 
+async function extractFileText(file) {
+  const ext = file.name.split('.').pop().toLowerCase();
+  if (ext === 'pdf') return extractPdfText(file);
+  if (ext === 'docx') return extractDocxText(file);
+  return file.text();
+}
+
 async function loadFile(event) {
   const file = event.target.files[0];
   if (!file) return;
-  const ext = file.name.split('.').pop().toLowerCase();
   const baseName = file.name.replace(/\.[^.]+$/, '');
   showToast(`⏳ Reading ${file.name}...`, 'success');
   try {
-    let text = '';
-    if (ext === 'pdf') text = await extractPdfText(file);
-    else if (ext === 'docx') text = await extractDocxText(file);
-    else text = await file.text();
+    const text = await extractFileText(file);
     document.getElementById('content-text').value = text;
     document.getElementById('content-title').value = baseName;
     showToast(`📁 Loaded: ${file.name} (${text.split(' ').length.toLocaleString()} words)`, 'success');
@@ -1323,7 +1326,7 @@ function parseJsonFromAI(responseText) {
 async function fetchExamSyllabus(examName = STATE.examName, force = false) {
   if (!examName) return null;
   if (!STATE.apiKey) {
-    if (force) showToast('⚠️ Add an API key in Settings to pull the latest syllabus.', 'error');
+    if (force) showToast('⚠️ Add an API key in Settings to pull the latest curriculum.', 'error');
     if (!STATE.syllabus && !isPresetExam(examName)) openCustomSyllabusPrompt(examName);
     return null;
   }
@@ -1332,8 +1335,8 @@ async function fetchExamSyllabus(examName = STATE.examName, force = false) {
   const loading = document.getElementById('syllabus-loading');
   loading?.classList.add('show');
   try {
-    const prompt = `Provide the latest official exam syllabus, domain weights, and real-world question pattern for "${examName}".
-If you do NOT reliably know an official syllabus for "${examName}" (e.g., it is a custom, internal, or unlisted exam), set "unknown": true and "domains": [].
+    const prompt = `Provide the latest official exam curriculum, domain weights, and real-world question pattern for "${examName}".
+If you do NOT reliably know an official curriculum for "${examName}" (e.g., it is a custom, internal, or unlisted exam), set "unknown": true and "domains": [].
 Return ONLY valid JSON matching this schema:
 {
   "unknown": false,
@@ -1356,7 +1359,7 @@ Include 4 to 7 official domains with realistic weights and 4 to 6 key topics per
     const parsed = parseJsonFromAI(resp);
     if (!parsed || parsed.unknown || !Array.isArray(parsed.domains) || parsed.domains.length === 0) {
       if (!isPresetExam(examName)) openCustomSyllabusPrompt(examName);
-      else showToast('⚠️ Could not find syllabus automatically. You can enter it manually.', 'error');
+      else showToast('⚠️ Could not find curriculum automatically. You can upload or enter it manually.', 'error');
       return null;
     }
     STATE.syllabus = {
@@ -1367,11 +1370,11 @@ Include 4 to 7 official domains with realistic weights and 4 to 6 key topics per
     };
     save();
     renderSyllabus();
-    showToast(`📋 Loaded latest syllabus for ${examName}!`, 'success');
+    showToast(`📋 Loaded latest curriculum for ${examName}!`, 'success');
     return STATE.syllabus;
   } catch (e) {
-    logEvent('error', 'fetchExamSyllabus', e.message || 'Failed to pull syllabus', { examName });
-    if (force) showToast(`❌ Could not pull syllabus: ${e.message || 'Check your API key or model in Settings.'}`, 'error');
+    logEvent('error', 'fetchExamSyllabus', e.message || 'Failed to pull curriculum', { examName });
+    if (force) showToast(`❌ Could not pull curriculum: ${e.message || 'Check your API key or model in Settings.'}`, 'error');
     return null;
   } finally {
     loading?.classList.remove('show');
@@ -1393,29 +1396,48 @@ function isPresetExam(examName) {
 function openCustomSyllabusPrompt(examName = STATE.examName) {
   const nameEl = document.getElementById('custom-syl-exam-name');
   const textEl = document.getElementById('custom-syl-text');
+  const fileLabel = document.getElementById('custom-syl-file-label');
   if (nameEl) nameEl.textContent = examName || 'this exam';
   if (textEl) textEl.value = '';
+  if (fileLabel) fileLabel.textContent = 'Upload Curriculum (.txt / .md / .pdf / .docx)';
   document.getElementById('custom-syllabus-modal')?.classList.add('open');
+}
+
+async function loadCustomCurriculumFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  showToast(`⏳ Reading ${file.name}...`, 'success');
+  try {
+    const text = await extractFileText(file);
+    const textEl = document.getElementById('custom-syl-text');
+    const fileLabel = document.getElementById('custom-syl-file-label');
+    if (textEl) textEl.value = text;
+    if (fileLabel) fileLabel.textContent = `✅ ${file.name}`;
+    showToast(`📁 Loaded curriculum from ${file.name}`, 'success');
+  } catch (err) {
+    showToast(`❌ Failed to read curriculum file: ${err.message}`, 'error');
+  }
+  event.target.value = '';
 }
 
 async function saveCustomSyllabus() {
   const raw = document.getElementById('custom-syl-text')?.value.trim();
-  if (!raw) { showToast('Please paste or enter your syllabus topics.', 'error'); return; }
+  if (!raw) { showToast('Please upload or paste your curriculum topics.', 'error'); return; }
 
   let domains = null;
-  let overview = 'Custom syllabus provided by user.';
+  let overview = 'Custom curriculum provided by user.';
   if (STATE.apiKey) {
     try {
-      showToast('🤖 Structuring your syllabus...', 'success');
-      const prompt = `Organize this user-provided syllabus for "${STATE.examName}" into structured domains and topics.
+      showToast('🤖 Structuring your curriculum...', 'success');
+      const prompt = `Organize this user-provided curriculum for "${STATE.examName}" into structured domains and topics.
 Return ONLY valid JSON:
 {
   "overview": "1-sentence summary",
   "domains": [{ "name": "Domain name", "weight": "optional % or empty", "topics": ["topic 1", "topic 2"] }]
 }
-User syllabus:
+User curriculum:
 ${raw.slice(0, 6000)}`;
-      const resp = await callAI(prompt, 'You structure exam syllabi into clean JSON.');
+      const resp = await callAI(prompt, 'You structure exam curricula into clean JSON.');
       const parsed = parseJsonFromAI(resp);
       if (parsed && Array.isArray(parsed.domains) && parsed.domains.length) {
         domains = parsed.domains;
@@ -1433,7 +1455,7 @@ ${raw.slice(0, 6000)}`;
   save();
   closeModal('custom-syllabus-modal');
   renderSyllabus();
-  showToast(`✅ Saved syllabus for ${STATE.examName}!`, 'success');
+  showToast(`✅ Saved curriculum for ${STATE.examName}!`, 'success');
 }
 
 function renderSyllabus() {
@@ -1444,8 +1466,8 @@ function renderSyllabus() {
     if (updatedEl) updatedEl.textContent = '';
     container.innerHTML = `<div class="empty-state" style="padding:20px 0;">
       <span class="empty-icon" style="font-size:28px;">📋</span>
-      <p style="font-size:13px;">No syllabus loaded yet. Click <strong>🔄 Refresh Syllabus</strong> or enter your own topics.</p>
-      <button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="openCustomSyllabusPrompt()">✍️ Enter / Paste Syllabus</button>
+      <p style="font-size:13px;">No curriculum loaded yet. Click <strong>🔄 Refresh Curriculum</strong> or upload/paste your own.</p>
+      <button class="btn btn-ghost btn-sm" style="margin-top:10px;" onclick="openCustomSyllabusPrompt()">📤 Upload / Paste Curriculum</button>
     </div>`;
     return;
   }
