@@ -243,7 +243,15 @@ async function callGemini(userPrompt, systemPrompt) {
 // ═══════════════════════════════════════════════════
 // QUESTION GENERATION
 // ═══════════════════════════════════════════════════
-function buildGeneratePrompt({ examName, topic, count, difficulty, noteContent }) {
+const QUESTION_STYLE_PROMPTS = {
+  scenario: 'Write SCENARIO-BASED questions: each stem should describe a realistic workplace/technical situation, requirements, constraints, or incident ("A company needs to...", "An engineer notices...") and ask for the best decision.',
+  theoretical: 'Write STRICTLY THEORETICAL / CONCEPTUAL questions: test definitions, core principles, architecture rules, service limits, protocols, and factual distinctions directly without long narrative scenarios.',
+  'case-study': 'Write CASE-STUDY & TRADE-OFF questions: present multi-constraint requirements (cost, latency, compliance, scale) and require comparing options to choose the optimal design.',
+  practical: 'Write PRACTICAL / HANDS-ON questions: include realistic code snippets, SQL queries, CLI commands, IAM/JSON policies, or config errors and ask for the output, fix, or exact syntax.',
+  mixed: 'Use a balanced mix of scenario-based, theoretical/conceptual, and practical questions.'
+};
+
+function buildGeneratePrompt({ examName, topic, count, difficulty, noteContent, questionStyle = 'auto' }) {
   const diffInstruction = difficulty === 'mixed'
     ? 'Mix of easy, medium, and hard questions'
     : `All ${difficulty} difficulty questions`;
@@ -254,9 +262,21 @@ function buildGeneratePrompt({ examName, topic, count, difficulty, noteContent }
 
   const topicInstruction = topic ? `Focus specifically on the topic: "${topic}"` : '';
 
+  let patternInstruction = '';
+  if (questionStyle && questionStyle !== 'auto' && QUESTION_STYLE_PROMPTS[questionStyle]) {
+    patternInstruction = `Question Pattern Requirement: ${QUESTION_STYLE_PROMPTS[questionStyle]}`;
+  } else if (STATE.syllabus?.questionPattern?.description) {
+    const qp = STATE.syllabus.questionPattern;
+    patternInstruction = `Authentic Exam Pattern for "${examName}": ${qp.description}${qp.mix ? ` (Target mix: ${qp.mix})` : ''}. Mirror this exact exam style in how questions are worded.`;
+  } else {
+    patternInstruction = `Authentic Exam Pattern: Mirror the real-world question pattern of the "${examName}" exam (for example, scenario-based architectural/situation questions for cloud/architect exams, theoretical/conceptual recall for foundational/academic exams, or code/SQL/config questions where appropriate).`;
+  }
+
   return `${sourceInstruction}
 
 ${topicInstruction}
+
+${patternInstruction}
 
 Generate exactly ${count} multiple-choice questions for the "${examName}" exam.
 ${diffInstruction}.
@@ -276,6 +296,7 @@ Format:
     "answer": "A",
     "topic": "Topic name",
     "difficulty": "easy|medium|hard",
+    "questionType": "scenario|theoretical|case-study|practical",
     "explanation": "Brief explanation of why this answer is correct and others are wrong."
   }
 ]
@@ -283,7 +304,7 @@ Format:
 Rules:
 - Each question must have exactly 4 options (A, B, C, D)
 - The answer field must be a single letter: A, B, C, or D
-- Questions should test understanding, not just memorization
+- Strictly follow the requested Question Pattern / Authentic Exam Pattern above
 - Explanations should be educational and clear
 - Ensure answers are factually accurate for the ${examName} exam
 - Make distractors plausible but clearly wrong upon reflection`;
@@ -305,14 +326,15 @@ function parseQuestionsFromResponse(text) {
     answer: (q.answer || 'A').toUpperCase(),
     topic: q.topic || 'General',
     difficulty: q.difficulty || 'medium',
+    questionType: q.questionType || 'mixed',
     explanation: q.explanation || '',
     source: 'ai-generated',
     addedAt: Date.now()
   }));
 }
 
-async function generateQuestions({ examName, topic, count, difficulty, noteContent }) {
-  const prompt = buildGeneratePrompt({ examName, topic, count, difficulty, noteContent });
+async function generateQuestions({ examName, topic, count, difficulty, noteContent, questionStyle = 'auto' }) {
+  const prompt = buildGeneratePrompt({ examName, topic, count, difficulty, noteContent, questionStyle });
   const system = `You are an expert ${examName} certification exam question writer. You generate high-quality, accurate MCQ questions in valid JSON format only.`;
   const response = await callAI(prompt, system);
   return parseQuestionsFromResponse(response);
@@ -636,12 +658,13 @@ function selectGenDiff(el, val) {
 
 async function aiDiscoverQuestions() {
   const topic = document.getElementById('ai-topic').value.trim();
+  const questionStyle = document.getElementById('ai-question-style')?.value || 'auto';
   const indicator = document.getElementById('ai-disc-generating');
   const statusEl = document.getElementById('ai-disc-status');
   indicator.classList.add('show');
   statusEl.textContent = `AI is generating ${aiDiscGenCount} questions about ${STATE.examName}...`;
   try {
-    const qs = await generateQuestions({ examName: STATE.examName, topic, count: aiDiscGenCount, difficulty: aiDiscGenDiff, noteContent: null });
+    const qs = await generateQuestions({ examName: STATE.examName, topic, count: aiDiscGenCount, difficulty: aiDiscGenDiff, noteContent: null, questionStyle });
     addQuestionsToBank(qs);
     showToast(`✅ Added ${qs.length} new questions from AI knowledge!`, 'success');
     document.getElementById('ai-topic').value = '';
@@ -1272,10 +1295,11 @@ function openGenerateModal() {
 async function generateFromModal() {
   const topic = document.getElementById('gen-modal-topic').value.trim();
   const count = parseInt(document.getElementById('gen-modal-count').value);
+  const questionStyle = document.getElementById('gen-modal-style')?.value || 'auto';
   const loading = document.getElementById('gen-modal-loading');
   loading.classList.add('show');
   try {
-    const qs = await generateQuestions({ examName: STATE.examName, topic, count, difficulty: 'mixed', noteContent: null });
+    const qs = await generateQuestions({ examName: STATE.examName, topic, count, difficulty: 'mixed', noteContent: null, questionStyle });
     addQuestionsToBank(qs);
     closeModal('generate-modal');
     showToast(`✅ Generated ${qs.length} new questions!`, 'success');
@@ -1308,12 +1332,17 @@ async function fetchExamSyllabus(examName = STATE.examName, force = false) {
   const loading = document.getElementById('syllabus-loading');
   loading?.classList.add('show');
   try {
-    const prompt = `Provide the latest official exam syllabus and domain weights for "${examName}".
+    const prompt = `Provide the latest official exam syllabus, domain weights, and real-world question pattern for "${examName}".
 If you do NOT reliably know an official syllabus for "${examName}" (e.g., it is a custom, internal, or unlisted exam), set "unknown": true and "domains": [].
 Return ONLY valid JSON matching this schema:
 {
   "unknown": false,
   "overview": "1-2 sentence summary of the latest exam version, format, and passing focus.",
+  "questionPattern": {
+    "style": "scenario-based | theoretical | case-study | practical | mixed",
+    "mix": "e.g. 70% scenario-based, 30% conceptual/theoretical",
+    "description": "1-2 sentences describing how real exam questions are structured (e.g. scenario stems vs direct theory/definitions vs code/SQL)."
+  },
   "domains": [
     {
       "name": "Domain 1: ...",
@@ -1333,6 +1362,7 @@ Include 4 to 7 official domains with realistic weights and 4 to 6 key topics per
     STATE.syllabus = {
       updatedAt: Date.now(),
       overview: parsed.overview || '',
+      questionPattern: parsed.questionPattern || null,
       domains: parsed.domains
     };
     save();
@@ -1421,8 +1451,19 @@ function renderSyllabus() {
   }
   if (updatedEl) updatedEl.textContent = `Updated ${formatDate(STATE.syllabus.updatedAt)}`;
   let html = STATE.syllabus.overview
-    ? `<p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:16px;line-height:1.5;">${escHtml(STATE.syllabus.overview)}</p>`
+    ? `<p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:14px;line-height:1.5;">${escHtml(STATE.syllabus.overview)}</p>`
     : '';
+  if (STATE.syllabus.questionPattern?.description) {
+    const qp = STATE.syllabus.questionPattern;
+    html += `<div style="padding:12px 14px;border-radius:10px;background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.25);margin-bottom:16px;">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+        <strong style="font-size:13px;color:var(--accent-light);">🎯 Exam Question Pattern</strong>
+        ${qp.style ? `<span class="badge badge-accent">${escHtml(qp.style)}</span>` : ''}
+        ${qp.mix ? `<span style="font-size:12px;color:var(--text-muted);">${escHtml(qp.mix)}</span>` : ''}
+      </div>
+      <div style="font-size:13px;color:var(--text-secondary);line-height:1.45;">${escHtml(qp.description)}</div>
+    </div>`;
+  }
   html += `<div style="display:flex;flex-direction:column;gap:12px;">`;
   STATE.syllabus.domains.forEach(d => {
     const safeDomain = escHtml(d.name || '').replace(/'/g, '&#39;');

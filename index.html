@@ -460,6 +460,17 @@
               </div>
             </div>
             <div class="form-group">
+              <label>Question Pattern / Style</label>
+              <select id="ai-question-style">
+                <option value="auto" selected>🎯 Match Exam Pattern (Auto-detected)</option>
+                <option value="scenario">🧩 Scenario-Based (Real-world situations)</option>
+                <option value="theoretical">📖 Theoretical / Conceptual</option>
+                <option value="case-study">🏢 Case Study / Architecture Trade-offs</option>
+                <option value="practical">💻 Code / SQL / Config / CLI</option>
+                <option value="mixed">🔀 Balanced Mix</option>
+              </select>
+            </div>
+            <div class="form-group">
               <label>Difficulty Mix</label>
               <div class="option-chips" id="gen-diff-chips">
                 <div class="option-chip selected" onclick="selectGenDiff(this, 'mixed')">Mixed</div>
@@ -732,6 +743,17 @@
       <div class="form-group">
         <label>Topic (optional)</label>
         <input type="text" id="gen-modal-topic" placeholder="e.g., Virtual Warehouses, IAM, Security..." />
+      </div>
+      <div class="form-group">
+        <label>Question Pattern / Style</label>
+        <select id="gen-modal-style">
+          <option value="auto" selected>🎯 Match Exam Pattern (Auto-detected)</option>
+          <option value="scenario">🧩 Scenario-Based (Real-world situations)</option>
+          <option value="theoretical">📖 Theoretical / Conceptual</option>
+          <option value="case-study">🏢 Case Study / Architecture Trade-offs</option>
+          <option value="practical">💻 Code / SQL / Config / CLI</option>
+          <option value="mixed">🔀 Balanced Mix</option>
+        </select>
       </div>
       <div class="form-group">
         <label>Number of Questions</label>
