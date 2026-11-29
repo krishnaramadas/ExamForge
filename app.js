@@ -1341,11 +1341,7 @@ Include 4 to 7 official domains with realistic weights and 4 to 6 key topics per
     return STATE.syllabus;
   } catch (e) {
     logEvent('error', 'fetchExamSyllabus', e.message || 'Failed to pull syllabus', { examName });
-    if (!isPresetExam(examName) && !STATE.syllabus) {
-      openCustomSyllabusPrompt(examName);
-    } else if (force) {
-      showToast('❌ Could not pull syllabus. Check your API key or model in Settings.', 'error');
-    }
+    if (force) showToast(`❌ Could not pull syllabus: ${e.message || 'Check your API key or model in Settings.'}`, 'error');
     return null;
   } finally {
     loading?.classList.remove('show');
@@ -1355,11 +1351,12 @@ Include 4 to 7 official domains with realistic weights and 4 to 6 key topics per
 function isPresetExam(examName) {
   const obSuggestions = document.querySelector('#ob-step-1 .exam-suggestions');
   if (!obSuggestions || !examName) return false;
-  const target = examName.trim().toLowerCase();
+  const target = examName.trim().toLowerCase().replace(/\s+/g, ' ');
   return Array.from(obSuggestions.querySelectorAll('.suggestion-chip')).some(chip => {
     const match = (chip.getAttribute('onclick') || '').match(/fillExam\('([^']+)'\)/);
-    const fullName = (match ? match[1] : chip.textContent).trim().toLowerCase();
-    return fullName === target;
+    const fullName = (match ? match[1] : '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const shortName = chip.textContent.trim().toLowerCase().replace(/\s+/g, ' ');
+    return fullName === target || shortName === target;
   });
 }
 
