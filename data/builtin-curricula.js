@@ -909,8 +909,29 @@ window.BUILTIN_VIDEOS = [
     id: "0Hd5vYqin7w",
     title: "Databricks Data Engineer Associate Certification Course",
     channel: "freeCodeCamp.org",
-    tags: ["databricks", "dbt"],
+    tags: ["databricks certified data engineer", "databricks de", "dbt"],
     sectionTags: ["lakehouse", "spark", "delta", "elt", "etl", "pipeline", "governance", "unity catalog", "data"]
+  },
+  {
+    id: "tE0CvLjcZQ8",
+    title: "Get Ready to be Databricks Certified: Generative AI Engineer Associate",
+    channel: "Databricks Official",
+    tags: ["databricks certified generative ai", "databricks genai", "databricks certified context engineer", "databricks context"],
+    sectionTags: ["design", "rag", "application", "deploy", "serving", "governance", "evaluation", "monitoring", "context"]
+  },
+  {
+    id: "D2TilctGSWc",
+    title: "Databricks Certified Generative AI Engineer Associate Full Course",
+    channel: "YouTube",
+    tags: ["databricks certified generative ai", "databricks genai", "databricks certified context engineer"],
+    sectionTags: ["data preparation", "vector search", "application", "mlflow", "deploy", "evaluation"]
+  },
+  {
+    id: "OgR8aa8FNLY",
+    title: "Databricks Generative AI Engineer Associate Exam Prep & Practice",
+    channel: "YouTube",
+    tags: ["databricks certified generative ai", "databricks genai"],
+    sectionTags: ["design", "application", "governance", "evaluation", "monitoring"]
   },
   {
     id: "0Knf9nub4-k",
