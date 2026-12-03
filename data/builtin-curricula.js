@@ -122,6 +122,35 @@ window.BUILTIN_CURRICULA = {
       }
     ],
     questions: []
+  },
+  "NVIDIA-Certified Associate: Generative AI LLMs (NCA-GENL)": {
+    slug: "nvidia-nca-genl",
+    examName: "NVIDIA-Certified Associate: Generative AI LLMs (NCA-GENL)",
+    aliases: ["NVIDIA NCA-GENL", "NCA-GENL"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "NVIDIA-Certified Associate: Generative AI LLMs (NCA-GENL) validates foundational skills in Generative AI, Transformer/LLM architectures, prompt engineering, RAG, fine-tuning, and the NVIDIA AI software stack.",
+      questionPattern: {
+        style: "mixed",
+        mix: "60% conceptual & NVIDIA ecosystem theory, 40% practical application scenarios",
+        description: "Foundational questions covering LLM & Transformer fundamentals, prompt engineering, retrieval-augmented generation (RAG), fine-tuning basics, and NVIDIA NeMo/NIM/TensorRT concepts."
+      },
+      domains: [
+        { name: "1. Generative AI & LLM Fundamentals", weight: "25%", topics: ["Transformer Architecture", "Self-Attention & Tokenization", "Pre-training vs Fine-tuning", "Hallucination & Grounding"] },
+        { name: "2. Prompt Engineering & Adaptation", weight: "20%", topics: ["Zero/One/Few-Shot Prompting", "Chain-of-Thought", "PEFT & LoRA Basics", "Context Window Management"] },
+        { name: "3. Data & Retrieval (RAG)", weight: "20%", topics: ["Embeddings & Vector Search", "Data Curation & Deduplication", "NeMo Curator", "Chunking & Reranking"] },
+        { name: "4. NVIDIA AI Platform & Inference", weight: "20%", topics: ["NVIDIA NIM Microservices", "Triton Inference Server", "TensorRT-LLM Basics", "GPU Acceleration"] },
+        { name: "5. Evaluation, Safety & Ethics", weight: "15%", topics: ["BLEU, ROUGE & Perplexity", "NeMo Guardrails", "Bias & Responsible AI", "Monitoring"] }
+      ]
+    },
+    notes: [
+      {
+        id: "nca-genl-official-resources",
+        title: "NVIDIA NCA-GENL — Official Certification Portal",
+        text: "# NVIDIA-Certified Associate: Generative AI LLMs (NCA-GENL)\n\n- **Official Portal:** https://www.nvidia.com/en-us/learn/certification/generative-ai-llm-associate/"
+      }
+    ],
+    questions: []
   }
 };
 
@@ -237,5 +266,19 @@ window.BUILTIN_VIDEOS = [
     channel: "YouTube",
     tags: ["github", "gh-600"],
     sectionTags: ["evaluation", "error", "tuning", "guardrail", "multi-agent"]
+  },
+  {
+    id: "5R3sRkf6P7M",
+    title: "Complete NCP-GENL Study Guide | NVIDIA Generative AI LLMs",
+    channel: "YouTube",
+    tags: ["nvidia", "ncp-genl", "ncp-aai", "nca-genl"],
+    sectionTags: ["optimization", "gpu", "prompt", "fine-tuning", "deployment", "evaluation", "architecture", "safety", "nemo", "tensorrt"]
+  },
+  {
+    id: "goB0goX3eGU",
+    title: "NVIDIA Generative AI LLMs (NCA-GENL) 3-Hour Course",
+    channel: "YouTube",
+    tags: ["nvidia", "nca-genl", "ncp-genl"],
+    sectionTags: ["fundamental", "transformer", "prompt", "rag", "nemo", "nim", "evaluation", "safety"]
   }
 ];
