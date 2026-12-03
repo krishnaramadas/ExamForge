@@ -530,6 +530,7 @@ function showView(name) {
   if (name === 'dashboard') refreshDashboard();
   if (name === 'study') renderStudyView();
   if (name === 'plan') renderPlanView();
+  if (name === 'profile') renderProfile();
   if (name === 'results') renderResults();
   if (name === 'content') renderContentLibrary();
   if (name === 'settings') loadSettings();
@@ -1993,6 +1994,217 @@ function streamLessonVideo(videoId, title = '') {
 }
 
 // ═══════════════════════════════════════════════════
+// THEME (DARK / LIGHT MODE)
+// ═══════════════════════════════════════════════════
+function applyTheme(theme) {
+  const t = theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  localStorage.setItem('examforge_theme', t);
+
+  const icon = document.getElementById('theme-toggle-icon');
+  const label = document.getElementById('theme-toggle-label');
+  const authBtn = document.getElementById('auth-theme-btn');
+  if (icon) icon.textContent = t === 'light' ? '🌙' : '☀️';
+  if (label) label.textContent = t === 'light' ? 'Dark Mode' : 'Light Mode';
+  if (authBtn) authBtn.textContent = t === 'light' ? '🌙 Dark' : '☀️ Light';
+
+  ['theme-chip-dark', 'settings-theme-dark'].forEach(id => document.getElementById(id)?.classList.toggle('selected', t === 'dark'));
+  ['theme-chip-light', 'settings-theme-light'].forEach(id => document.getElementById(id)?.classList.toggle('selected', t === 'light'));
+}
+
+function setTheme(theme) {
+  applyTheme(theme);
+  showToast(`🎨 Switched to ${theme === 'light' ? 'Light' : 'Dark'} Mode`, 'success');
+}
+
+function toggleTheme() {
+  const curr = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  setTheme(curr === 'light' ? 'dark' : 'light');
+}
+
+// ═══════════════════════════════════════════════════
+// AUTH (SIGN UP / SIGN IN / GUEST) & PROFILE
+// ═══════════════════════════════════════════════════
+let AUTH_MODE = 'signup';
+
+function switchAuthMode(mode) {
+  AUTH_MODE = mode === 'signin' ? 'signin' : 'signup';
+  document.getElementById('auth-tab-signup')?.classList.toggle('active', AUTH_MODE === 'signup');
+  document.getElementById('auth-tab-signin')?.classList.toggle('active', AUTH_MODE === 'signin');
+  const signupFields = document.getElementById('auth-signup-fields');
+  const confirmGroup = document.getElementById('auth-confirm-group');
+  const submitBtn = document.getElementById('auth-submit-btn');
+  if (signupFields) signupFields.style.display = AUTH_MODE === 'signup' ? 'block' : 'none';
+  if (confirmGroup) confirmGroup.style.display = AUTH_MODE === 'signup' ? 'block' : 'none';
+  if (submitBtn) submitBtn.textContent = AUTH_MODE === 'signup' ? 'Create Account →' : 'Sign In →';
+}
+
+async function hashPassword(pw) {
+  if (window.crypto?.subtle) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pw));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  return btoa(unescape(encodeURIComponent(pw)));
+}
+
+function getUsersMap() {
+  try { return JSON.parse(localStorage.getItem('examforge_users') || '{}'); } catch (e) { return {}; }
+}
+
+function getCurrentUser() {
+  try { return JSON.parse(localStorage.getItem('examforge_currentUser') || 'null'); } catch (e) { return null; }
+}
+
+function enterAfterAuth(user) {
+  localStorage.setItem('examforge_currentUser', JSON.stringify(user));
+  const authOverlay = document.getElementById('auth-overlay');
+  if (authOverlay) authOverlay.style.display = 'none';
+  updateSidebarUser();
+
+  if (STATE.examName) {
+    document.getElementById('onboarding-overlay').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    updateAllUI();
+    showView('dashboard');
+  } else {
+    document.getElementById('app').style.display = 'none';
+    document.getElementById('onboarding-overlay').style.display = 'flex';
+  }
+}
+
+async function submitAuth() {
+  const email = (document.getElementById('auth-email')?.value || '').trim().toLowerCase();
+  const pw = document.getElementById('auth-password')?.value || '';
+  if (!email || !email.includes('@')) { showToast('Please enter a valid email address.', 'error'); return; }
+  if (pw.length < 6) { showToast('Password must be at least 6 characters.', 'error'); return; }
+
+  const users = getUsersMap();
+  const pwHash = await hashPassword(pw);
+
+  if (AUTH_MODE === 'signup') {
+    const name = (document.getElementById('auth-name')?.value || '').trim();
+    const role = (document.getElementById('auth-role')?.value || '').trim();
+    const confirm = document.getElementById('auth-confirm')?.value || '';
+    if (!name) { showToast('Please enter your full name.', 'error'); return; }
+    if (pw !== confirm) { showToast('Passwords do not match.', 'error'); return; }
+    if (users[email]) { showToast('An account with this email already exists. Please Sign In.', 'error'); return; }
+
+    const user = { name, email, role, bio: '', passwordHash: pwHash, createdAt: Date.now(), isGuest: false };
+    users[email] = user;
+    localStorage.setItem('examforge_users', JSON.stringify(users));
+    showToast(`🎉 Welcome to ExamForge, ${name}!`, 'success');
+    enterAfterAuth({ name, email, role, bio: '', isGuest: false });
+  } else {
+    const existing = users[email];
+    if (!existing || existing.passwordHash !== pwHash) {
+      showToast('Invalid email or password.', 'error');
+      return;
+    }
+    showToast(`👋 Welcome back, ${existing.name}!`, 'success');
+    enterAfterAuth({ name: existing.name, email: existing.email, role: existing.role || '', bio: existing.bio || '', isGuest: false });
+  }
+}
+
+function continueAsGuest() {
+  enterAfterAuth({ name: 'Guest Learner', email: 'guest@local', role: '', bio: '', isGuest: true });
+}
+
+function signOutUser() {
+  localStorage.removeItem('examforge_currentUser');
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('onboarding-overlay').style.display = 'none';
+  const authOverlay = document.getElementById('auth-overlay');
+  if (authOverlay) authOverlay.style.display = 'flex';
+  const pw = document.getElementById('auth-password');
+  if (pw) pw.value = '';
+  showToast('Signed out.', 'success');
+}
+
+function updateSidebarUser() {
+  const user = getCurrentUser();
+  const el = document.getElementById('sidebar-user-name');
+  if (el) el.textContent = user?.name || 'Profile';
+}
+
+function renderProfile() {
+  const user = getCurrentUser() || { name: 'Guest Learner', email: 'guest@local', role: '', bio: '', isGuest: true };
+  const initials = (user.name || 'U').split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  const avatarEl = document.getElementById('profile-avatar');
+  if (avatarEl) avatarEl.textContent = initials || 'U';
+  const nameEl = document.getElementById('profile-display-name');
+  const emailEl = document.getElementById('profile-display-email');
+  const roleEl = document.getElementById('profile-display-role');
+  if (nameEl) nameEl.textContent = user.name || 'Guest Learner';
+  if (emailEl) emailEl.textContent = user.isGuest ? 'Guest session (stored locally)' : user.email;
+  if (roleEl) roleEl.textContent = user.role || 'Set your target role below';
+
+  const nameIn = document.getElementById('prof-name-input');
+  const emailIn = document.getElementById('prof-email-input');
+  const roleIn = document.getElementById('prof-role-input');
+  const bioIn = document.getElementById('prof-bio-input');
+  if (nameIn) nameIn.value = user.name || '';
+  if (emailIn) emailIn.value = user.email || '';
+  if (roleIn) roleIn.value = user.role || '';
+  if (bioIn) bioIn.value = user.bio || '';
+
+  const pwCard = document.getElementById('profile-password-card');
+  if (pwCard) pwCard.style.display = user.isGuest ? 'none' : 'block';
+
+  const profExam = document.getElementById('prof-stat-exam');
+  const profProfiles = document.getElementById('prof-stat-profiles');
+  const profQs = document.getElementById('prof-stat-questions');
+  const profExams = document.getElementById('prof-stat-exams');
+  if (profExam) profExam.textContent = STATE.examName || 'None';
+  if (profProfiles) profProfiles.textContent = Object.keys(STATE.profiles || {}).length || (STATE.examName ? 1 : 0);
+  if (profQs) profQs.textContent = STATE.questions.length;
+  if (profExams) profExams.textContent = STATE.examHistory.length;
+  applyTheme(localStorage.getItem('examforge_theme') || 'dark');
+}
+
+function saveProfileDetails() {
+  const user = getCurrentUser();
+  if (!user) return;
+  const name = (document.getElementById('prof-name-input')?.value || '').trim() || 'Learner';
+  const role = (document.getElementById('prof-role-input')?.value || '').trim();
+  const bio = (document.getElementById('prof-bio-input')?.value || '').trim();
+  user.name = name;
+  user.role = role;
+  user.bio = bio;
+  localStorage.setItem('examforge_currentUser', JSON.stringify(user));
+  if (!user.isGuest) {
+    const users = getUsersMap();
+    if (users[user.email]) {
+      users[user.email].name = name;
+      users[user.email].role = role;
+      users[user.email].bio = bio;
+      localStorage.setItem('examforge_users', JSON.stringify(users));
+    }
+  }
+  updateSidebarUser();
+  renderProfile();
+  showToast('✅ Profile updated!', 'success');
+}
+
+async function changeUserPassword() {
+  const user = getCurrentUser();
+  if (!user || user.isGuest) return;
+  const currPw = document.getElementById('prof-curr-pw')?.value || '';
+  const newPw = document.getElementById('prof-new-pw')?.value || '';
+  if (newPw.length < 6) { showToast('New password must be at least 6 characters.', 'error'); return; }
+  const users = getUsersMap();
+  const record = users[user.email];
+  if (!record || record.passwordHash !== await hashPassword(currPw)) {
+    showToast('Current password is incorrect.', 'error');
+    return;
+  }
+  record.passwordHash = await hashPassword(newPw);
+  localStorage.setItem('examforge_users', JSON.stringify(users));
+  document.getElementById('prof-curr-pw').value = '';
+  document.getElementById('prof-new-pw').value = '';
+  showToast('🔑 Password updated!', 'success');
+}
+
+// ═══════════════════════════════════════════════════
 // MODAL HELPERS
 // ═══════════════════════════════════════════════════
 function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
@@ -2049,12 +2261,15 @@ function updateAllUI() {
 // INIT
 // ═══════════════════════════════════════════════════
 (function init() {
+  applyTheme(localStorage.getItem('examforge_theme') || 'dark');
   load();
-  if (STATE.examName) {
+  const user = getCurrentUser();
+  if (user) {
+    enterAfterAuth(user);
+  } else {
+    document.getElementById('auth-overlay').style.display = 'flex';
     document.getElementById('onboarding-overlay').style.display = 'none';
-    document.getElementById('app').style.display = 'flex';
-    updateAllUI();
-    showView('dashboard');
+    document.getElementById('app').style.display = 'none';
   }
   window.STATE = STATE;
   window.showView = showView;
