@@ -874,77 +874,77 @@ window.BUILTIN_VIDEOS = [
     id: "c3Cn4xYfxJY",
     title: "AWS Certified Solutions Architect – Associate (SAA-C03) Full Course",
     channel: "freeCodeCamp.org",
-    tags: ["aws"],
+    tags: ["saa-c03", "aws solutions architect", "aws developer", "aws sysops", "clf-c02"],
     sectionTags: ["resilient", "architecture", "security", "cost", "high-performing", "networking", "storage", "compute"]
   },
   {
     id: "WZeZZ8_W-M4",
     title: "AWS Certified AI Practitioner (AIF-C01) Full Course",
     channel: "freeCodeCamp.org",
-    tags: ["aws", "aif-c01", "mla-c02", "aip-c01", "aib-c01"],
+    tags: ["aif-c01", "mla-c02", "aip-c01", "aib-c01"],
     sectionTags: ["ai", "ml", "generative", "foundation model", "responsible", "security", "governance", "bedrock"]
   },
   {
     id: "OlAmyf8_4O4",
     title: "Google Cloud Associate Cloud Engineer Full Course",
     channel: "freeCodeCamp.org",
-    tags: ["google cloud", "gcp", "google workspace"],
+    tags: ["google cloud associate cloud engineer", "google cloud professional cloud architect", "google cloud professional security", "google cloud professional devops", "google cloud professional network"],
     sectionTags: ["cloud", "iam", "network", "compute", "gke", "operations", "security", "architecture"]
   },
   {
     id: "2crRF0euwCY",
     title: "Google Cloud Professional Data Engineer Full Course",
     channel: "YouTube",
-    tags: ["google cloud", "gcp"],
+    tags: ["google cloud professional data engineer"],
     sectionTags: ["data", "pipeline", "ingestion", "storage", "analytics", "processing", "machine learning"]
   },
   {
     id: "FDkIgFUi1y8",
     title: "Google Cloud Professional Data Engineer Course & Practice",
     channel: "YouTube",
-    tags: ["google cloud", "gcp"],
+    tags: ["google cloud professional data engineer"],
     sectionTags: ["data", "pipeline", "bigquery", "pubsub", "dataflow", "reliability", "security"]
   },
   {
     id: "0Hd5vYqin7w",
     title: "Databricks Data Engineer Associate Certification Course",
     channel: "freeCodeCamp.org",
-    tags: ["databricks certified data engineer", "databricks de", "dbt"],
+    tags: ["databricks certified data engineer"],
     sectionTags: ["lakehouse", "spark", "delta", "elt", "etl", "pipeline", "governance", "unity catalog", "data"]
   },
   {
     id: "tE0CvLjcZQ8",
     title: "Get Ready to be Databricks Certified: Generative AI Engineer Associate",
     channel: "Databricks Official",
-    tags: ["databricks certified generative ai", "databricks genai", "databricks certified context engineer", "databricks context"],
+    tags: ["databricks certified generative ai", "databricks certified context engineer"],
     sectionTags: ["design", "rag", "application", "deploy", "serving", "governance", "evaluation", "monitoring", "context"]
   },
   {
     id: "D2TilctGSWc",
     title: "Databricks Certified Generative AI Engineer Associate Full Course",
     channel: "YouTube",
-    tags: ["databricks certified generative ai", "databricks genai", "databricks certified context engineer"],
+    tags: ["databricks certified generative ai", "databricks certified context engineer"],
     sectionTags: ["data preparation", "vector search", "application", "mlflow", "deploy", "evaluation"]
   },
   {
     id: "OgR8aa8FNLY",
     title: "Databricks Generative AI Engineer Associate Exam Prep & Practice",
     channel: "YouTube",
-    tags: ["databricks certified generative ai", "databricks genai"],
+    tags: ["databricks certified generative ai"],
     sectionTags: ["design", "application", "governance", "evaluation", "monitoring"]
   },
   {
     id: "0Knf9nub4-k",
     title: "Microsoft Azure Administrator (AZ-104) Study Course",
     channel: "John Savill",
-    tags: ["azure", "az-104", "az-900", "ai-900", "ai-901", "ai-103", "ai-200", "ai-300"],
-    sectionTags: ["identity", "governance", "storage", "compute", "networking", "monitoring", "ai", "agent"]
+    tags: ["az-104", "az-900"],
+    sectionTags: ["identity", "governance", "storage", "compute", "networking", "monitoring"]
   },
   {
     id: "OUb9_Mwyyc4",
     title: "Snowflake SnowPro Core Full Course",
     channel: "YouTube",
-    tags: ["snowflake", "snowpro"],
+    tags: ["snowflake snowpro"],
     sectionTags: ["architecture", "security", "performance", "data loading", "transformation", "data protection", "sharing"]
   },
   {
@@ -958,42 +958,42 @@ window.BUILTIN_VIDEOS = [
     id: "ZxxFXLH6Z1g",
     title: "Azure AI Fundamentals (AI-900 / AI-901) Roadmap",
     channel: "YouTube",
-    tags: ["azure", "ai-900", "ai-901", "ai-103", "ai-200", "ai-300"],
+    tags: ["ai-901", "ai-103", "ai-200", "ai-300"],
     sectionTags: ["ai", "generative", "agent", "ml", "vision", "nlp"]
   },
   {
     id: "bgj20o0kYKg",
     title: "The Agentic AI Developer: Deep Dive into GitHub GH-600",
     channel: "Microsoft Reactor",
-    tags: ["github", "gh-600"],
+    tags: ["gh-600"],
     sectionTags: ["sdlc", "architecture", "agent", "multi-agent", "guardrail", "accountability"]
   },
   {
     id: "w-Sdb12coVg",
     title: "GH-600 Full Course: GitHub Certified Agentic AI Developer",
     channel: "YouTube",
-    tags: ["github", "gh-600"],
+    tags: ["gh-600"],
     sectionTags: ["tool", "mcp", "environment", "memory", "state", "execution"]
   },
   {
     id: "DcW5bLbzQdk",
     title: "GitHub Agentic AI Developer (GH-600): Complete Exam Prep",
     channel: "YouTube",
-    tags: ["github", "gh-600"],
+    tags: ["gh-600"],
     sectionTags: ["evaluation", "error", "tuning", "guardrail", "multi-agent"]
   },
   {
     id: "5R3sRkf6P7M",
     title: "Complete NCP-GENL Study Guide | NVIDIA Generative AI LLMs",
     channel: "YouTube",
-    tags: ["nvidia", "ncp-genl", "ncp-aai", "nca-genl"],
+    tags: ["ncp-genl", "ncp-aai"],
     sectionTags: ["optimization", "gpu", "prompt", "fine-tuning", "deployment", "evaluation", "architecture", "safety", "nemo", "tensorrt"]
   },
   {
     id: "goB0goX3eGU",
     title: "NVIDIA Generative AI LLMs (NCA-GENL) 3-Hour Course",
     channel: "YouTube",
-    tags: ["nvidia", "nca-genl", "ncp-genl"],
+    tags: ["nca-genl"],
     sectionTags: ["fundamental", "transformer", "prompt", "rag", "nemo", "nim", "evaluation", "safety"]
   }
 ];
