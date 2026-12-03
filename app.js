@@ -172,6 +172,47 @@ function load() {
   STATE.syllabus = activeProfile?.syllabus || null;
   STATE.studyPlan = activeProfile?.studyPlan || null;
   STATE.prepConfig = activeProfile?.prepConfig || { daysLeft: 14, hoursPerDay: 1 };
+  if (STATE.examName) hydrateBuiltInExamPack(STATE.examName);
+}
+
+function getBuiltInPack(examName) {
+  const packs = window.CLAUDE_CERT_PACK;
+  if (!packs || !examName) return null;
+  const target = examName.trim().toLowerCase().replace(/\s+/g, ' ');
+  for (const key of Object.keys(packs)) {
+    const p = packs[key];
+    if (key.toLowerCase().replace(/\s+/g, ' ') === target) return p;
+    if ((p.aliases || []).some(a => a.toLowerCase().replace(/\s+/g, ' ') === target)) return p;
+  }
+  return null;
+}
+
+function hydrateBuiltInExamPack(examName) {
+  const pack = getBuiltInPack(examName);
+  if (!pack) return false;
+  let changed = false;
+  if (!STATE.syllabus && pack.curriculum) {
+    STATE.syllabus = JSON.parse(JSON.stringify(pack.curriculum));
+    changed = true;
+  }
+  if (Array.isArray(pack.questions) && pack.questions.length) {
+    const existingIds = new Set(STATE.questions.map(q => q.id));
+    const newQs = pack.questions.filter(q => !existingIds.has(q.id));
+    if (newQs.length) {
+      STATE.questions.push(...newQs.map(q => ({ ...q, options: { ...q.options }, addedAt: Date.now() })));
+      changed = true;
+    }
+  }
+  if (Array.isArray(pack.notes) && pack.notes.length) {
+    const existingNoteIds = new Set(STATE.content.map(c => c.id));
+    const newNotes = pack.notes.filter(n => !existingNoteIds.has(n.id));
+    if (newNotes.length) {
+      STATE.content.push(...newNotes.map(n => ({ ...n, addedAt: Date.now() })));
+      changed = true;
+    }
+  }
+  if (changed) save();
+  return true;
 }
 
 // ═══════════════════════════════════════════════════
@@ -422,8 +463,14 @@ function obFinish() {
   STATE.qCount = obCount;
   STATE.qTime = obTime;
   STATE.qMode = 'practice';
+  const hasBuiltIn = hydrateBuiltInExamPack(STATE.examName);
   save();
   launchApp();
+
+  if (hasBuiltIn) {
+    showToast(`📚 Loaded built-in curriculum, notes & ${STATE.questions.length} questions for ${STATE.examName}!`, 'success');
+    return;
+  }
 
   if (STATE.apiKey) {
     setTimeout(async () => {
@@ -1192,6 +1239,7 @@ function switchExamProfile(examName, closeOnSwitch = true) {
   STATE.syllabus = profile.syllabus || null;
   STATE.studyPlan = profile.studyPlan || null;
   STATE.prepConfig = profile.prepConfig || { daysLeft: 14, hoursPerDay: 1 };
+  const hasBuiltIn = hydrateBuiltInExamPack(name);
   save();
   updateAllUI();
   renderQuestions();
@@ -1202,7 +1250,7 @@ function switchExamProfile(examName, closeOnSwitch = true) {
   if (settingsInput) settingsInput.value = STATE.examName;
   if (closeOnSwitch) {
     closeModal('exam-switcher-modal');
-    showToast(`🎯 Switched to: ${name}`, 'success');
+    showToast(hasBuiltIn ? `🎯 Switched to ${name} (loaded ${STATE.questions.length} built-in questions!)` : `🎯 Switched to: ${name}`, 'success');
   }
   if (STATE.apiKey && !STATE.syllabus) {
     fetchExamSyllabus(name);
@@ -1325,6 +1373,10 @@ function parseJsonFromAI(responseText) {
 
 async function fetchExamSyllabus(examName = STATE.examName, force = false) {
   if (!examName) return null;
+  if (!force && hydrateBuiltInExamPack(examName) && STATE.syllabus) {
+    renderSyllabus();
+    return STATE.syllabus;
+  }
   if (!STATE.apiKey) {
     if (force) showToast('⚠️ Add an API key in Settings to pull the latest curriculum.', 'error');
     if (!STATE.syllabus && !isPresetExam(examName)) openCustomSyllabusPrompt(examName);

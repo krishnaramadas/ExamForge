@@ -49,7 +49,7 @@ The 4-step onboarding wizard will guide you through everything:
 - 📋 **Auto-pulled latest curriculum** — Automatically fetches official exam domains, weights, and key topics when an exam is selected, or lets you upload (`.txt`, `.md`, `.pdf`, `.docx`) / paste your own curriculum anytime
 - 🧩 **Exam-specific question patterns** — Automatically detects each exam's real-world question style (scenario-based, theoretical/conceptual, case-study trade-offs, or code/SQL/CLI) or lets you override the pattern when generating mock questions
 - 📅 **Personalized study plan** — Generates a day-by-day prep roadmap tailored to your **days left** and **daily study hours**, with progress checkboxes and one-click domain practice
-- 🧠 **Latest AI & Data certifications** — Includes Anthropic Claude (`CCAO-F`, `CCDV-F`, `CCAR-F`, `CCAR-P`), Databricks (`GenAI Engineer`, `Context Engineer`, `DE`, `ML`), AWS AI (`AIF-C01`, `MLA-C02`, `AIP-C01`, `AIB-C01`), Azure AI (`AI-901`, `AI-103`, `AI-200`, `AI-300`), GitHub `GH-600`, and NVIDIA (`NCA-GENL`, `NCP-AAI`, `NCP-AIO`)
+- 🧠 **Latest AI & Data certifications** — Includes Anthropic Claude (`CCAO-F`, `CCDV-F`, `CCDV-P`, `CCAR-F`, `CCAR-P` — **390 built-in questions, official curricula, study notes & cheat sheets preloaded automatically**), Databricks (`GenAI Engineer`, `Context Engineer`, `DE`, `ML`), AWS AI (`AIF-C01`, `MLA-C02`, `AIP-C01`, `AIB-C01`), Azure AI (`AI-901`, `AI-103`, `AI-200`, `AI-300`), GitHub `GH-600`, and NVIDIA (`NCA-GENL`, `NCP-AAI`, `NCP-AIO`)
 - 📂 **Personal notes optional** — Upload PDF, DOCX, TXT if you have them, or skip completely and prep from AI curriculum + mock exams
 - ✨ **AI Discovery** — Generate questions from AI's exam knowledge (including `groq/compound` models with built-in web search)
 - ⏱️ **Timed mock exams** — Custom question count, time limit, difficulty
@@ -68,6 +68,7 @@ The 4-step onboarding wizard will guide you through everything:
 | `index.html` | App structure, onboarding, curriculum/plan view, exam switcher & modals |
 | `app.js` | AI client (Groq/Gemini/OpenAI), exam engine, profiles, curriculum & study plan logic |
 | `style.css` | Full dark-mode design system, scrollable layout & dark-themed dropdowns |
+| `data/claude-certifications.js` | Built-in Claude certifications pack (curricula, study notes, cheat sheets & 390 questions) |
 | `server.py` | Optional local HTTP server with client error logging to `logs/examforge.log` |
 
 ---
