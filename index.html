@@ -373,22 +373,6 @@
         </div>
 
         <div class="card" style="margin-bottom:20px;">
-          <h3 style="font-size:15px;font-weight:700;margin-bottom:6px;">🎬 Curated Video Classes &amp; Lessons</h3>
-          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
-            Automatically curated workshops and full certification courses for your exam — click any lesson below to stream inline.
-          </p>
-          <div id="lesson-player-wrap" style="margin-bottom:14px;">
-            <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px;border:1px solid var(--border);background:#050814;">
-              <iframe id="lesson-player-iframe" src="" title="ExamForge Video Lesson Player"
-                style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-            </div>
-            <div id="lesson-player-title" style="font-size:13px;font-weight:600;color:var(--text-primary);margin-top:8px;"></div>
-          </div>
-          <div id="curated-videos-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;"></div>
-        </div>
-
-        <div class="card" style="margin-bottom:20px;">
           <h3 style="font-size:15px;font-weight:700;margin-bottom:6px;">📅 Build Your Study Schedule</h3>
           <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">
             No personal notes required — tell us how much time you have and AI will build a day-by-day prep roadmap from the curriculum.
@@ -421,7 +405,23 @@
           </div>
         </div>
 
-        <div id="study-plan-content"></div>
+        <div id="study-plan-content" style="margin-bottom:20px;"></div>
+
+        <div class="card" style="margin-bottom:20px;">
+          <h3 style="font-size:15px;font-weight:700;margin-bottom:6px;">🎬 Curated Video Classes &amp; Lessons</h3>
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
+            Automatically curated workshops and full certification courses for your exam — click any lesson below to stream inline.
+          </p>
+          <div id="lesson-player-wrap" style="margin-bottom:14px;">
+            <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px;border:1px solid var(--border);background:#050814;">
+              <iframe id="lesson-player-iframe" src="" title="ExamForge Video Lesson Player"
+                style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div id="lesson-player-title" style="font-size:13px;font-weight:600;color:var(--text-primary);margin-top:8px;"></div>
+          </div>
+          <div id="curated-videos-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;"></div>
+        </div>
       </div>
 
       <!-- ─── CONTENT LIBRARY VIEW ─── -->
