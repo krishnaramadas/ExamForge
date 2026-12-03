@@ -1552,8 +1552,9 @@ function renderSyllabus() {
     html += `<div style="padding:14px;border-radius:10px;background:var(--bg-tertiary);border:1px solid var(--border);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
         <div style="font-size:14px;font-weight:700;color:var(--text-primary);">${escHtml(d.name)}</div>
-        <div style="display:flex;align-items:center;gap:8px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           ${d.weight ? `<span class="badge badge-accent">${escHtml(d.weight)}</span>` : ''}
+          <button class="btn btn-ghost btn-sm" onclick="watchSectionVideos('${safeDomain}')">🎬 Watch Section</button>
           <button class="btn btn-ghost btn-sm" onclick="practiceTopic('${safeDomain}')">✨ Practice Domain</button>
         </div>
       </div>
@@ -1899,10 +1900,19 @@ function getCuratedVideosForExam(examName = STATE.examName) {
   return matched.length ? matched : all;
 }
 
+function getVideosForSection(domain, examVideos) {
+  const text = `${domain?.name || ''} ${(domain?.topics || []).join(' ')}`.toLowerCase();
+  const scored = examVideos.map(v => {
+    const hits = (v.sectionTags || []).filter(tag => text.includes(tag.toLowerCase())).length;
+    return { video: v, hits };
+  });
+  const matched = scored.filter(s => s.hits > 0).sort((a, b) => b.hits - a.hits).map(s => s.video);
+  return matched.length ? matched : examVideos.slice(0, 1);
+}
+
 function renderVideoLessons() {
   const listEl = document.getElementById('curated-videos-list');
   const iframe = document.getElementById('lesson-player-iframe');
-  const titleEl = document.getElementById('lesson-player-title');
   if (!listEl) return;
 
   const videos = getCuratedVideosForExam(STATE.examName);
@@ -1911,12 +1921,43 @@ function renderVideoLessons() {
     return;
   }
 
-  if (iframe && (!iframe.dataset.loadedExam || iframe.dataset.loadedExam !== STATE.examName)) {
-    streamLessonVideo(videos[0].id, `${videos[0].title} — ${videos[0].channel}`);
+  if (iframe && (!iframe.dataset.loadedExam || iframe.dataset.loadedExam !== (STATE.examName || 'default'))) {
     iframe.dataset.loadedExam = STATE.examName || 'default';
+    streamLessonVideo(videos[0].id, `${videos[0].title} — ${videos[0].channel}`);
+    return;
   }
 
   const currentId = iframe?.dataset.videoId || videos[0].id;
+  const domains = STATE.syllabus?.domains || [];
+
+  if (domains.length) {
+    listEl.style.display = 'flex';
+    listEl.style.flexDirection = 'column';
+    listEl.style.gap = '12px';
+    listEl.innerHTML = domains.map(d => {
+      const secVideos = getVideosForSection(d, videos);
+      const cardsHtml = secVideos.map(v => {
+        const isPlaying = v.id === currentId;
+        const safeTitle = escHtml(`${v.title} — ${v.channel}`).replace(/'/g, '&#39;');
+        return `<div onclick="streamLessonVideo('${v.id}', '${safeTitle}')" style="padding:10px 12px;border-radius:8px;cursor:pointer;border:1px solid ${isPlaying ? 'var(--accent)' : 'var(--border)'};background:${isPlaying ? 'rgba(99,102,241,0.14)' : 'var(--bg-secondary)'};">
+          <div style="font-size:12.5px;font-weight:600;color:var(--text-primary);margin-bottom:3px;">${isPlaying ? '▶ ' : '🎬 '}${escHtml(v.title)}</div>
+          <div style="font-size:11.5px;color:var(--text-muted);">${escHtml(v.channel)}</div>
+        </div>`;
+      }).join('');
+      return `<div style="padding:12px;border-radius:10px;background:var(--bg-tertiary);border:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <strong style="font-size:13px;color:var(--text-primary);">📋 ${escHtml(d.name)}</strong>
+          ${d.weight ? `<span class="badge badge-accent">${escHtml(d.weight)}</span>` : ''}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;">${cardsHtml}</div>
+      </div>`;
+    }).join('');
+    return;
+  }
+
+  listEl.style.display = 'grid';
+  listEl.style.gridTemplateColumns = 'repeat(auto-fill,minmax(250px,1fr))';
+  listEl.style.gap = '10px';
   listEl.innerHTML = videos.map(v => {
     const isPlaying = v.id === currentId;
     const safeTitle = escHtml(`${v.title} — ${v.channel}`).replace(/'/g, '&#39;');
@@ -1927,6 +1968,20 @@ function renderVideoLessons() {
   }).join('');
 }
 
+function watchSectionVideos(domainName) {
+  showView('plan');
+  const domains = STATE.syllabus?.domains || [];
+  const match = domains.find(d => (d.name || '').toLowerCase() === (domainName || '').toLowerCase());
+  const videos = getCuratedVideosForExam(STATE.examName);
+  if (match && videos.length) {
+    const secVideos = getVideosForSection(match, videos);
+    if (secVideos.length) {
+      streamLessonVideo(secVideos[0].id, `${secVideos[0].title} — ${secVideos[0].channel}`);
+    }
+  }
+  document.getElementById('lesson-player-wrap')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
 function streamLessonVideo(videoId, title = '') {
   const iframe = document.getElementById('lesson-player-iframe');
   const titleEl = document.getElementById('lesson-player-title');
@@ -1934,19 +1989,7 @@ function streamLessonVideo(videoId, title = '') {
   iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0`;
   iframe.dataset.videoId = videoId;
   if (titleEl) titleEl.textContent = title ? `Now Streaming: ${title}` : `Now Streaming: ${videoId}`;
-  // Refresh active highlight
-  const listEl = document.getElementById('curated-videos-list');
-  if (listEl) {
-    const videos = getCuratedVideosForExam(STATE.examName);
-    listEl.innerHTML = videos.map(v => {
-      const isPlaying = v.id === videoId;
-      const safeTitle = escHtml(`${v.title} — ${v.channel}`).replace(/'/g, '&#39;');
-      return `<div onclick="streamLessonVideo('${v.id}', '${safeTitle}')" style="padding:10px 12px;border-radius:8px;cursor:pointer;border:1px solid ${isPlaying ? 'var(--accent)' : 'var(--border)'};background:${isPlaying ? 'rgba(99,102,241,0.14)' : 'var(--bg-tertiary)'};">
-        <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:4px;">${isPlaying ? '▶ ' : '🎬 '}${escHtml(v.title)}</div>
-        <div style="font-size:11.5px;color:var(--text-muted);">${escHtml(v.channel)}</div>
-      </div>`;
-    }).join('');
-  }
+  renderVideoLessons();
 }
 
 // ═══════════════════════════════════════════════════

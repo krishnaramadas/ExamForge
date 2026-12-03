@@ -96,78 +96,91 @@ window.BUILTIN_VIDEOS = [
     id: "TqC1qOfiVcQ",
     title: "Claude Agent SDK [Full Workshop] — Thariq Shihipar",
     channel: "Anthropic",
-    tags: ["claude", "agent", "ccdv", "ccar", "ccao", "anthropic"]
+    tags: ["claude", "agent", "ccdv", "ccar", "ccao", "anthropic"],
+    sectionTags: ["agent", "orchestration", "workflow", "architecture", "claude code", "evaluation", "debugging"]
   },
   {
     id: "aZLr962R6Ag",
     title: "Building with MCP and the Claude API",
     channel: "Anthropic",
-    tags: ["claude", "mcp", "api", "ccdv", "ccar", "anthropic"]
+    tags: ["claude", "mcp", "api", "ccdv", "ccar", "anthropic"],
+    sectionTags: ["mcp", "tool", "integration", "application", "api", "prompt", "context", "security"]
   },
   {
     id: "EFmdQfFnPbY",
     title: "Claude Agent SDK Explained: Agent Loop, Subagents, Hooks & MCP",
     channel: "YouTube",
-    tags: ["claude", "agent", "mcp", "ccdv", "ccar", "anthropic"]
+    tags: ["claude", "agent", "mcp", "ccdv", "ccar", "anthropic"],
+    sectionTags: ["agent", "orchestration", "subagent", "tool", "mcp", "guardrail", "memory", "context"]
   },
   {
     id: "c3Cn4xYfxJY",
     title: "AWS Certified Solutions Architect – Associate (SAA-C03) Full Course",
     channel: "freeCodeCamp.org",
-    tags: ["aws", "saa", "solutions architect", "developer", "sysops", "cloud practitioner"]
+    tags: ["aws", "saa", "solutions architect", "developer", "sysops", "cloud practitioner"],
+    sectionTags: ["resilient", "architecture", "security", "cost", "high-performing", "networking", "storage", "compute"]
   },
   {
     id: "WZeZZ8_W-M4",
     title: "AWS Certified AI Practitioner (AIF-C01) Full Course",
     channel: "freeCodeCamp.org",
-    tags: ["aws", "ai practitioner", "aif", "mla", "aip", "aib", "machine learning", "generative ai"]
+    tags: ["aws", "ai practitioner", "aif", "mla", "aip", "aib", "machine learning", "generative ai"],
+    sectionTags: ["ai", "ml", "generative", "foundation model", "responsible", "security", "governance", "bedrock"]
   },
   {
     id: "OlAmyf8_4O4",
     title: "Google Cloud Associate Cloud Engineer Full Course",
     channel: "freeCodeCamp.org",
-    tags: ["google cloud", "gcp", "cloud architect", "cloud engineer", "security", "devops", "network", "workspace", "generative ai leader"]
+    tags: ["google cloud", "gcp", "cloud architect", "cloud engineer", "security", "devops", "network", "workspace", "generative ai leader"],
+    sectionTags: ["cloud", "iam", "network", "compute", "gke", "operations", "security", "architecture"]
   },
   {
     id: "2crRF0euwCY",
     title: "Google Cloud Professional Data Engineer Full Course",
     channel: "YouTube",
-    tags: ["google cloud", "gcp", "data engineer", "machine learning"]
+    tags: ["google cloud", "gcp", "data engineer", "machine learning"],
+    sectionTags: ["data", "pipeline", "ingestion", "storage", "analytics", "processing", "machine learning"]
   },
   {
     id: "FDkIgFUi1y8",
     title: "Google Cloud Professional Data Engineer Course & Practice",
     channel: "YouTube",
-    tags: ["google cloud", "gcp", "data engineer"]
+    tags: ["google cloud", "gcp", "data engineer"],
+    sectionTags: ["data", "pipeline", "bigquery", "pubsub", "dataflow", "reliability", "security"]
   },
   {
     id: "0Hd5vYqin7w",
     title: "Databricks Data Engineer Associate Certification Course",
     channel: "freeCodeCamp.org",
-    tags: ["databricks", "spark", "delta", "data engineer", "genai", "context engineer", "machine learning", "dbt"]
+    tags: ["databricks", "spark", "delta", "data engineer", "genai", "context engineer", "machine learning", "dbt"],
+    sectionTags: ["lakehouse", "spark", "delta", "elt", "etl", "pipeline", "governance", "unity catalog", "data"]
   },
   {
     id: "0Knf9nub4-k",
     title: "Microsoft Azure Administrator (AZ-104) Study Course",
     channel: "John Savill",
-    tags: ["azure", "az-104", "az-900", "ai-900", "ai-901", "ai-103", "ai-200", "ai-300"]
+    tags: ["azure", "az-104", "az-900", "ai-900", "ai-901", "ai-103", "ai-200", "ai-300"],
+    sectionTags: ["identity", "governance", "storage", "compute", "networking", "monitoring", "ai", "agent"]
   },
   {
     id: "OUb9_Mwyyc4",
     title: "Snowflake SnowPro Core Full Course",
     channel: "YouTube",
-    tags: ["snowflake", "snowpro"]
+    tags: ["snowflake", "snowpro"],
+    sectionTags: ["architecture", "security", "performance", "data loading", "transformation", "data protection", "sharing"]
   },
   {
     id: "Fr9GqFwl6NM",
     title: "Certified Kubernetes Administrator (CKA) Full Course",
     channel: "freeCodeCamp.org",
-    tags: ["kubernetes", "cka"]
+    tags: ["kubernetes", "cka"],
+    sectionTags: ["cluster", "workload", "scheduling", "services", "networking", "storage", "troubleshooting"]
   },
   {
     id: "ZxxFXLH6Z1g",
     title: "GitHub Copilot & Agentic AI Workflows (GH-600)",
     channel: "YouTube",
-    tags: ["github", "gh-600", "agentic", "copilot"]
+    tags: ["github", "gh-600", "agentic", "copilot"],
+    sectionTags: ["sdlc", "agent", "tool", "mcp", "memory", "state", "evaluation", "multi-agent", "guardrail"]
   }
 ];
