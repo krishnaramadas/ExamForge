@@ -90,3 +90,42 @@ window.BUILTIN_CURRICULA = {
     questions: []
   }
 };
+
+window.BUILTIN_VIDEOS = [
+  {
+    id: "TqC1qOfiVcQ",
+    title: "Claude Agent SDK [Full Workshop] — Thariq Shihipar (Anthropic)",
+    channel: "Anthropic",
+    tags: ["claude", "agent", "ccdv", "ccar", "ccao", "anthropic"]
+  },
+  {
+    id: "aZLr962R6Ag",
+    title: "Building with MCP and the Claude API",
+    channel: "Anthropic",
+    tags: ["claude", "mcp", "api", "ccdv", "ccar", "anthropic"]
+  },
+  {
+    id: "EFmdQfFnPbY",
+    title: "Claude Agent SDK Explained: Agent Loop, Subagents, Hooks & MCP",
+    channel: "YouTube",
+    tags: ["claude", "agent", "mcp", "ccdv", "ccar", "anthropic"]
+  },
+  {
+    id: "0Hd5vYqin7w",
+    title: "Databricks Data Engineer Associate Certification Course",
+    channel: "freeCodeCamp.org",
+    tags: ["databricks", "spark", "delta", "data engineer", "genai"]
+  },
+  {
+    id: "Fr9GqFwl6NM",
+    title: "Certified Kubernetes Administrator (CKA) Full Course",
+    channel: "freeCodeCamp.org",
+    tags: ["kubernetes", "cka", "cloud"]
+  },
+  {
+    id: "ZxxFXLH6Z1g",
+    title: "GitHub Copilot & Agentic AI Workflows (GH-600)",
+    channel: "YouTube",
+    tags: ["github", "gh-600", "agentic", "copilot", "azure"]
+  }
+];

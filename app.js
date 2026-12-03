@@ -529,6 +529,7 @@ function showView(name) {
   if (name === 'questions') renderQuestions();
   if (name === 'dashboard') refreshDashboard();
   if (name === 'study') renderStudyView();
+  if (name === 'plan') renderPlanView();
   if (name === 'results') renderResults();
   if (name === 'content') renderContentLibrary();
   if (name === 'settings') loadSettings();
@@ -1251,6 +1252,7 @@ function switchExamProfile(examName, closeOnSwitch = true) {
   renderContentLibrary();
   renderResults();
   renderStudyView();
+  renderPlanView();
   const settingsInput = document.getElementById('settings-exam-name');
   if (settingsInput) settingsInput.value = STATE.examName;
   if (closeOnSwitch) {
@@ -1879,10 +1881,90 @@ function nextTriviaQuestion() {
 }
 
 function renderStudyView() {
+  renderSyllabus();
+}
+
+function renderPlanView() {
   const daysInput = document.getElementById('prep-days-input');
   if (daysInput && STATE.prepConfig?.daysLeft) daysInput.value = STATE.prepConfig.daysLeft;
-  renderSyllabus();
+  renderVideoLessons();
   renderStudyPlan();
+}
+
+function getCuratedVideosForExam(examName = STATE.examName) {
+  const all = Array.isArray(window.BUILTIN_VIDEOS) ? window.BUILTIN_VIDEOS : [];
+  if (!all.length) return [];
+  const lower = (examName || '').toLowerCase();
+  const matched = all.filter(v => (v.tags || []).some(t => lower.includes(t)));
+  return matched.length ? matched : all;
+}
+
+function renderVideoLessons() {
+  const listEl = document.getElementById('curated-videos-list');
+  const iframe = document.getElementById('lesson-player-iframe');
+  const titleEl = document.getElementById('lesson-player-title');
+  if (!listEl) return;
+
+  const videos = getCuratedVideosForExam(STATE.examName);
+  if (!videos.length) {
+    listEl.innerHTML = '<div style="font-size:13px;color:var(--text-muted);">Paste any YouTube URL above to stream a lesson.</div>';
+    return;
+  }
+
+  if (iframe && (!iframe.dataset.loadedExam || iframe.dataset.loadedExam !== STATE.examName)) {
+    streamLessonVideo(videos[0].id, `${videos[0].title} — ${videos[0].channel}`);
+    iframe.dataset.loadedExam = STATE.examName || 'default';
+  }
+
+  const currentId = iframe?.dataset.videoId || videos[0].id;
+  listEl.innerHTML = videos.map(v => {
+    const isPlaying = v.id === currentId;
+    const safeTitle = escHtml(`${v.title} — ${v.channel}`).replace(/'/g, '&#39;');
+    return `<div onclick="streamLessonVideo('${v.id}', '${safeTitle}')" style="padding:10px 12px;border-radius:8px;cursor:pointer;border:1px solid ${isPlaying ? 'var(--accent)' : 'var(--border)'};background:${isPlaying ? 'rgba(99,102,241,0.14)' : 'var(--bg-tertiary)'};">
+      <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:4px;">${isPlaying ? '▶ ' : '🎬 '}${escHtml(v.title)}</div>
+      <div style="font-size:11.5px;color:var(--text-muted);">${escHtml(v.channel)}</div>
+    </div>`;
+  }).join('');
+}
+
+function streamLessonVideo(videoId, title = '') {
+  const iframe = document.getElementById('lesson-player-iframe');
+  const titleEl = document.getElementById('lesson-player-title');
+  if (!iframe || !videoId) return;
+  iframe.src = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0`;
+  iframe.dataset.videoId = videoId;
+  if (titleEl) titleEl.textContent = title ? `Now Streaming: ${title}` : `Now Streaming: ${videoId}`;
+  // Refresh active highlight
+  const listEl = document.getElementById('curated-videos-list');
+  if (listEl) {
+    const videos = getCuratedVideosForExam(STATE.examName);
+    listEl.innerHTML = videos.map(v => {
+      const isPlaying = v.id === videoId;
+      const safeTitle = escHtml(`${v.title} — ${v.channel}`).replace(/'/g, '&#39;');
+      return `<div onclick="streamLessonVideo('${v.id}', '${safeTitle}')" style="padding:10px 12px;border-radius:8px;cursor:pointer;border:1px solid ${isPlaying ? 'var(--accent)' : 'var(--border)'};background:${isPlaying ? 'rgba(99,102,241,0.14)' : 'var(--bg-tertiary)'};">
+        <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:4px;">${isPlaying ? '▶ ' : '🎬 '}${escHtml(v.title)}</div>
+        <div style="font-size:11.5px;color:var(--text-muted);">${escHtml(v.channel)}</div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function extractYouTubeId(raw) {
+  const s = (raw || '').trim();
+  if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+  const m = s.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  return m ? m[1] : null;
+}
+
+function playCustomLessonUrl() {
+  const input = document.getElementById('custom-video-url');
+  const id = extractYouTubeId(input?.value);
+  if (!id) {
+    showToast('Please paste a valid YouTube URL or 11-character video ID.', 'error');
+    return;
+  }
+  streamLessonVideo(id, 'Custom YouTube Lesson');
+  showToast('▶ Streaming video lesson!', 'success');
 }
 
 // ═══════════════════════════════════════════════════

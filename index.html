@@ -239,7 +239,10 @@
           <span class="nav-icon">🏠</span> Dashboard
         </div>
         <div class="nav-item" id="nav-study" onclick="showView('study')">
-          <span class="nav-icon">📅</span> Curriculum & Plan
+          <span class="nav-icon">📋</span> Curriculum
+        </div>
+        <div class="nav-item" id="nav-plan" onclick="showView('plan')">
+          <span class="nav-icon">📅</span> Study Plan
         </div>
         <div class="nav-item" id="nav-content" onclick="showView('content')">
           <span class="nav-icon">📚</span> Notes (Optional)
@@ -311,7 +314,8 @@
               Quick Actions</h3>
             <div style="display:flex;flex-direction:column;gap:10px;">
               <button class="btn btn-primary" onclick="showView('exam')">📝 Start Mock Exam</button>
-              <button class="btn btn-ghost" onclick="showView('study')">📅 Curriculum & Study Plan</button>
+              <button class="btn btn-ghost" onclick="showView('plan')">📅 Personalized Study Plan &amp; Videos</button>
+              <button class="btn btn-ghost" onclick="showView('study')">📋 Exam Curriculum</button>
               <button class="btn btn-ghost" onclick="openGenerateModal()">✨ Generate Questions with AI</button>
               <button class="btn btn-ghost" onclick="showView('content')">📚 Add Personal Notes (Optional)</button>
             </div>
@@ -329,16 +333,17 @@
         </div>
       </div>
 
-      <!-- ─── CURRICULUM & STUDY PLAN VIEW ─── -->
+      <!-- ─── CURRICULUM VIEW ─── -->
       <div class="view" id="view-study">
         <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
           <div>
-            <h1>Curriculum & Study Plan</h1>
-            <p>Latest exam curriculum pulled automatically, plus a custom study schedule based on your time left</p>
+            <h1>Exam Curriculum</h1>
+            <p>Latest exam curriculum, domain weights, and question patterns</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button class="btn btn-ghost btn-sm" onclick="openCustomSyllabusPrompt()">📤 Upload / Edit Curriculum</button>
             <button class="btn btn-ghost btn-sm" onclick="fetchExamSyllabus(STATE.examName, true)">🔄 Refresh Curriculum</button>
+            <button class="btn btn-primary btn-sm" onclick="showView('plan')">📅 Go to Study Plan →</button>
           </div>
         </div>
 
@@ -358,9 +363,37 @@
             </div>
           </div>
         </div>
+      </div>
+
+      <!-- ─── PERSONALIZED STUDY PLAN & VIDEO LESSONS VIEW ─── -->
+      <div class="view" id="view-plan">
+        <div class="page-header">
+          <h1>Personalized Study Plan</h1>
+          <p>Day-by-day study roadmap, curated video lessons with inline streaming, and quick trivia checks</p>
+        </div>
 
         <div class="card" style="margin-bottom:20px;">
-          <h3 style="font-size:15px;font-weight:700;margin-bottom:6px;">📅 Personalized Study Plan</h3>
+          <h3 style="font-size:15px;font-weight:700;margin-bottom:6px;">🎬 Video Classes &amp; Lessons</h3>
+          <p style="font-size:13px;color:var(--text-secondary);margin-bottom:14px;">
+            Stream curated certification workshops and lessons directly inside ExamForge, or paste any YouTube lesson URL below.
+          </p>
+          <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+            <input type="text" id="custom-video-url" placeholder="Paste any YouTube URL or Video ID (e.g. https://www.youtube.com/watch?v=...)" style="flex:1;min-width:240px;" />
+            <button class="btn btn-ghost btn-sm" onclick="playCustomLessonUrl()">▶ Stream Video</button>
+          </div>
+          <div id="lesson-player-wrap" style="margin-bottom:14px;">
+            <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:10px;border:1px solid var(--border);background:#050814;">
+              <iframe id="lesson-player-iframe" src="" title="ExamForge Video Lesson Player"
+                style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div id="lesson-player-title" style="font-size:13px;font-weight:600;color:var(--text-primary);margin-top:8px;"></div>
+          </div>
+          <div id="curated-videos-list" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:20px;">
+          <h3 style="font-size:15px;font-weight:700;margin-bottom:6px;">📅 Build Your Study Schedule</h3>
           <p style="font-size:13px;color:var(--text-secondary);margin-bottom:16px;">
             No personal notes required — tell us how much time you have and AI will build a day-by-day prep roadmap from the curriculum.
           </p>
