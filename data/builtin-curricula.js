@@ -117,42 +117,42 @@ window.BUILTIN_VIDEOS = [
     id: "c3Cn4xYfxJY",
     title: "AWS Certified Solutions Architect – Associate (SAA-C03) Full Course",
     channel: "freeCodeCamp.org",
-    tags: ["aws", "saa", "solutions architect", "developer", "sysops", "cloud practitioner"],
+    tags: ["aws"],
     sectionTags: ["resilient", "architecture", "security", "cost", "high-performing", "networking", "storage", "compute"]
   },
   {
     id: "WZeZZ8_W-M4",
     title: "AWS Certified AI Practitioner (AIF-C01) Full Course",
     channel: "freeCodeCamp.org",
-    tags: ["aws", "ai practitioner", "aif", "mla", "aip", "aib", "machine learning", "generative ai"],
+    tags: ["aws", "aif-c01", "mla-c02", "aip-c01", "aib-c01"],
     sectionTags: ["ai", "ml", "generative", "foundation model", "responsible", "security", "governance", "bedrock"]
   },
   {
     id: "OlAmyf8_4O4",
     title: "Google Cloud Associate Cloud Engineer Full Course",
     channel: "freeCodeCamp.org",
-    tags: ["google cloud", "gcp", "cloud architect", "cloud engineer", "security", "devops", "network", "workspace", "generative ai leader"],
+    tags: ["google cloud", "gcp", "google workspace"],
     sectionTags: ["cloud", "iam", "network", "compute", "gke", "operations", "security", "architecture"]
   },
   {
     id: "2crRF0euwCY",
     title: "Google Cloud Professional Data Engineer Full Course",
     channel: "YouTube",
-    tags: ["google cloud", "gcp", "data engineer", "machine learning"],
+    tags: ["google cloud", "gcp"],
     sectionTags: ["data", "pipeline", "ingestion", "storage", "analytics", "processing", "machine learning"]
   },
   {
     id: "FDkIgFUi1y8",
     title: "Google Cloud Professional Data Engineer Course & Practice",
     channel: "YouTube",
-    tags: ["google cloud", "gcp", "data engineer"],
+    tags: ["google cloud", "gcp"],
     sectionTags: ["data", "pipeline", "bigquery", "pubsub", "dataflow", "reliability", "security"]
   },
   {
     id: "0Hd5vYqin7w",
     title: "Databricks Data Engineer Associate Certification Course",
     channel: "freeCodeCamp.org",
-    tags: ["databricks", "spark", "delta", "data engineer", "genai", "context engineer", "machine learning", "dbt"],
+    tags: ["databricks", "dbt"],
     sectionTags: ["lakehouse", "spark", "delta", "elt", "etl", "pipeline", "governance", "unity catalog", "data"]
   },
   {
