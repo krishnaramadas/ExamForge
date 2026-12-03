@@ -296,6 +296,555 @@ window.BUILTIN_CURRICULA = {
     },
     notes: [],
     questions: []
+  },
+
+  // ── GOOGLE CLOUD (9) ──
+  "Google Cloud Professional Cloud Architect": {
+    slug: "gcp-cloud-architect",
+    examName: "Google Cloud Professional Cloud Architect",
+    aliases: ["GCP Cloud Architect"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates designing, developing, and managing robust, secure, scalable, and dynamic solutions on Google Cloud, including case-study architecture scenarios.",
+      questionPattern: { style: "case-study", mix: "75% case-study & architecture scenarios, 25% security & operations", description: "Scenario and case-study questions testing GCP service selection, hybrid networking, compliance, and reliability." },
+      domains: [
+        { name: "1. Designing and planning a cloud solution architecture", weight: "~25%", topics: ["Business & Technical Requirements", "Compute & Storage Selection", "Network Topology", "Migration Planning"] },
+        { name: "2. Managing and provisioning a cloud solution infrastructure", weight: "~17.5%", topics: ["VPC, Subnets & Load Balancing", "GKE & Compute Engine", "Terraform & IaC"] },
+        { name: "3. Designing for security and compliance", weight: "~17.5%", topics: ["IAM & Org Policies", "KMS & CMEK", "VPC Service Controls", "Compliance (GDPR/HIPAA)"] },
+        { name: "4. Analyzing and optimizing technical and business processes", weight: "~15%", topics: ["Cost Optimization", "Performance Tuning", "Troubleshooting"] },
+        { name: "5. Managing implementation", weight: "~12.5%", topics: ["Cloud Build & CI/CD", "Rollout Strategies", "Testing"] },
+        { name: "6. Ensuring solution and operations reliability", weight: "~12.5%", topics: ["Cloud Monitoring & Logging", "SLO/SLI & Error Budgets", "Disaster Recovery"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Google Cloud Associate Cloud Engineer": {
+    slug: "gcp-ace",
+    examName: "Google Cloud Associate Cloud Engineer",
+    aliases: ["GCP Assoc. Engineer", "Google Cloud ACE"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates deploying applications, monitoring operations, and managing enterprise solutions using Google Cloud Console and gcloud CLI.",
+      questionPattern: { style: "practical", mix: "60% practical gcloud/IAM/GKE scenarios, 40% conceptual", description: "Hands-on scenarios covering IAM roles, gcloud CLI commands, GKE workloads, VPC networking, and billing alerts." },
+      domains: [
+        { name: "1. Setting up a cloud solution environment", weight: "~20%", topics: ["Projects, Folders & Billing", "Cloud SDK & gcloud CLI", "Enabling APIs"] },
+        { name: "2. Planning and implementing a cloud solution", weight: "~30%", topics: ["Compute Engine, GKE & Cloud Run", "Cloud Storage, Cloud SQL & BigQuery", "VPCs & Subnets"] },
+        { name: "3. Ensuring the successful operation of a cloud solution", weight: "~25%", topics: ["Monitoring, Logging & Trace", "Autoscaling & Snapshots", "Patching & Updates"] },
+        { name: "4. Configuring access and security", weight: "~25%", topics: ["IAM Roles & Service Accounts", "Audit Logs", "Least Privilege"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Google Cloud Professional Data Engineer": {
+    slug: "gcp-pde",
+    examName: "Google Cloud Professional Data Engineer",
+    aliases: ["GCP Data Engineer"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates designing, building, operationalizing, securing, and monitoring data processing systems and ML pipelines on Google Cloud.",
+      questionPattern: { style: "scenario-based", mix: "75% data architecture & pipeline scenarios, 25% BigQuery/ML/security", description: "Scenarios covering BigQuery, Dataflow, Pub/Sub, Dataproc, Cloud Composer, Vertex AI, and data governance." },
+      domains: [
+        { name: "1. Designing data processing systems", weight: "~22-24%", topics: ["Storage Selection (BigQuery, Bigtable, Spanner, GCS)", "Batch vs Streaming", "Schema Design"] },
+        { name: "2. Building and operationalizing data processing systems", weight: "~35-37%", topics: ["Dataflow & Apache Beam", "Pub/Sub", "Dataproc & Cloud Composer", "BigQuery Partitioning & Clustering"] },
+        { name: "3. Operationalizing machine learning models", weight: "~22-24%", topics: ["BigQuery ML", "Vertex AI Pipelines & Feature Store", "Pre-trained AI APIs"] },
+        { name: "4. Ensuring solution quality, security, and compliance", weight: "~17-19%", topics: ["Dataplex & Data Catalog", "DLP & PII Masking", "IAM & CMEK", "Pipeline Monitoring"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Google Cloud Professional Machine Learning Engineer": {
+    slug: "gcp-ml-engineer",
+    examName: "Google Cloud Professional Machine Learning Engineer",
+    aliases: ["GCP ML Engineer"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates framing ML problems, preparing data, developing models, orchestrating Vertex AI pipelines, and monitoring ML systems in production.",
+      questionPattern: { style: "scenario-based", mix: "75% ML/MLOps engineering scenarios, 25% modeling & GenAI concepts", description: "Scenarios on Vertex AI Training/Endpoints, Feature Store, Kubeflow Pipelines, BigQuery ML, and model drift monitoring." },
+      domains: [
+        { name: "1. Architecting ML solutions", weight: "~25%", topics: ["Problem Framing", "Vertex AI vs BigQuery ML vs APIs", "GenAI & Foundation Models"] },
+        { name: "2. Preparing data and data pipelines", weight: "~25%", topics: ["Dataflow & Dataproc", "Vertex AI Feature Store", "Data Validation & Splitting"] },
+        { name: "3. Developing ML models", weight: "~25%", topics: ["Custom Training & Distributed GPU/TPU", "Hyperparameter Tuning", "Model Evaluation"] },
+        { name: "4. Automating and orchestrating ML pipelines", weight: "~15%", topics: ["Vertex AI Pipelines", "CI/CD for ML", "Model Registry"] },
+        { name: "5. Monitoring, optimizing, and maintaining ML solutions", weight: "~10%", topics: ["Vertex AI Model Monitoring", "Skew & Drift Detection", "Serving Latency & Cost"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Google Cloud Professional Security Engineer": {
+    slug: "gcp-security",
+    examName: "Google Cloud Professional Security Engineer",
+    aliases: ["GCP Security"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates configuring access, securing networks, protecting data, managing security operations, and ensuring compliance on Google Cloud.",
+      questionPattern: { style: "scenario-based", mix: "75% security architecture & incident scenarios, 25% IAM/KMS/compliance", description: "Scenarios on Org Policies, VPC Service Controls, Cloud Armor, KMS, Security Command Center, and BeyondCorp." },
+      domains: [
+        { name: "1. Configuring access within a cloud solution environment", weight: "~20%", topics: ["Cloud Identity & IAM", "Organization Policies", "Workload Identity Federation"] },
+        { name: "2. Configuring network security", weight: "~20%", topics: ["VPC Firewalls & Cloud Armor", "VPC Service Controls", "Private Google Access"] },
+        { name: "3. Ensuring data protection", weight: "~20%", topics: ["Cloud KMS & CMEK/CSEK", "Sensitive Data Protection (DLP)", "Secret Manager"] },
+        { name: "4. Managing operations within a cloud solution environment", weight: "~20%", topics: ["Security Command Center", "Cloud Audit Logs", "Binary Authorization"] },
+        { name: "5. Ensuring compliance", weight: "~20%", topics: ["Assured Workloads", "Data Residency", "Regulatory Frameworks"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Google Cloud Professional DevOps Engineer": {
+    slug: "gcp-devops",
+    examName: "Google Cloud Professional DevOps Engineer",
+    aliases: ["GCP DevOps"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates applying SRE principles, optimizing service performance, automating CI/CD, and managing monitoring and incident response on Google Cloud.",
+      questionPattern: { style: "scenario-based", mix: "70% SRE & CI/CD scenarios, 30% monitoring & GKE operations", description: "Scenarios covering SLIs/SLOs, error budgets, Cloud Build, Cloud Deploy, GKE rollouts, and Cloud Operations." },
+      domains: [
+        { name: "1. Applying SRE principles to a service", weight: "~25%", topics: ["SLIs, SLOs & Error Budgets", "Blameless Postmortems", "Toil Reduction"] },
+        { name: "2. Optimizing service performance", weight: "~20%", topics: ["Autoscaling & Load Balancing", "Cost & Resource Profiling", "Latency Optimization"] },
+        { name: "3. Managing service provisioning and deployment", weight: "~20%", topics: ["Cloud Build & Artifact Registry", "Cloud Deploy", "Canary & Blue/Green Rollouts"] },
+        { name: "4. Managing change", weight: "~15%", topics: ["Terraform & Infrastructure as Code", "Feature Flags", "Release Engineering"] },
+        { name: "5. Monitoring and logging", weight: "~20%", topics: ["Cloud Monitoring & Alerting", "Cloud Logging & Log Sinks", "Cloud Trace & Profiler"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Google Cloud Professional Network Engineer": {
+    slug: "gcp-network",
+    examName: "Google Cloud Professional Network Engineer",
+    aliases: ["GCP Network"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates designing, implementing, securing, and troubleshooting hybrid and cloud-native networks on Google Cloud.",
+      questionPattern: { style: "scenario-based", mix: "75% hybrid & VPC networking scenarios, 25% routing & security concepts", description: "Scenarios on Shared VPC, Cloud Interconnect, Cloud VPN, BGP routing, Load Balancing, Cloud DNS, and Private Service Connect." },
+      domains: [
+        { name: "1. Designing, planning, and prototyping a GCP network", weight: "~30%", topics: ["Shared VPC & VPC Peering", "IP Addressing & CIDR Planning", "Cloud Load Balancing"] },
+        { name: "2. Implementing a GCP network infrastructure", weight: "~30%", topics: ["Cloud Interconnect & Cloud VPN", "Cloud Router & BGP", "GKE Networking"] },
+        { name: "3. Configuring network services", weight: "~20%", topics: ["Cloud DNS & Cloud NAT", "Private Service Connect", "Cloud Armor & Firewalls"] },
+        { name: "4. Monitoring and managing network operations", weight: "~20%", topics: ["Network Intelligence Center", "VPC Flow Logs", "Packet Mirroring & Connectivity Tests"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Google Workspace Administrator": {
+    slug: "google-workspace-admin",
+    examName: "Google Workspace Administrator",
+    aliases: ["Google Workspace Admin"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates managing Google Workspace users, organizational units, security, mail routing, endpoints, and collaboration services.",
+      questionPattern: { style: "scenario-based", mix: "70% admin console & policy scenarios, 30% DNS/mail/security concepts", description: "Questions on Admin Console, OUs, SSO/2SV, Gmail SPF/DKIM/DMARC routing, Drive DLP, and endpoint management." },
+      domains: [
+        { name: "1. User, Group, and Resource Management", weight: "25%", topics: ["Organizational Units & Groups", "Directory Sync", "Licensing & Provisioning"] },
+        { name: "2. Access, Authentication, and Security", weight: "25%", topics: ["2-Step Verification & SSO", "Context-Aware Access", "Security Investigation Tool"] },
+        { name: "3. Mail Routing and Compliance", weight: "25%", topics: ["SPF, DKIM & DMARC", "Content Compliance & Routing Rules", "Google Vault"] },
+        { name: "4. Collaboration and Endpoint Management", weight: "25%", topics: ["Drive Sharing & DLP", "Meet & Chat Policies", "Mobile & Chrome Management"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Google Cloud Certified Generative AI Leader": {
+    slug: "gcp-genai-leader",
+    examName: "Google Cloud Certified Generative AI Leader",
+    aliases: ["GCP GenAI Leader"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Foundational certification for leaders and practitioners covering Gemini capabilities, enterprise GenAI use cases, Vertex AI ecosystem, and responsible AI.",
+      questionPattern: { style: "theoretical", mix: "70% conceptual & business value questions, 30% scenario-based use cases", description: "Conceptual questions on foundation models, Gemini, NotebookLM, Vertex AI, RAG concepts, and Responsible AI governance." },
+      domains: [
+        { name: "1. Fundamentals of Generative AI", weight: "25%", topics: ["LLMs & Foundation Models", "Multimodality & Prompting", "Grounding & RAG"] },
+        { name: "2. Google Cloud GenAI Ecosystem", weight: "30%", topics: ["Gemini Models", "Vertex AI Studio & Agent Builder", "Google Workspace Gemini"] },
+        { name: "3. Business Value & Use Cases", weight: "25%", topics: ["Identifying High-ROI Use Cases", "Build vs Buy", "Adoption & Change Management"] },
+        { name: "4. Responsible AI & Governance", weight: "20%", topics: ["Data Privacy & IP", "Bias & Hallucination Mitigation", "AI Governance"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+
+  // ── AWS (9) ──
+  "AWS Solutions Architect Associate SAA-C03": {
+    slug: "aws-saa-c03",
+    examName: "AWS Solutions Architect Associate SAA-C03",
+    aliases: ["AWS SAA-C03", "SAA-C03"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates designing secure, resilient, high-performing, and cost-optimized architectures on AWS. (65 questions, 130 minutes).",
+      questionPattern: { style: "scenario-based", mix: "85% real-world architecture scenarios, 15% service limits & trade-offs", description: "Scenario stems asking for the most secure, resilient, performant, or cost-effective AWS architecture." },
+      domains: [
+        { name: "1. Design Secure Architectures", weight: "30%", topics: ["IAM, STS & Organizations", "VPC Security, KMS & Secrets Manager", "WAF, Shield & GuardDuty"] },
+        { name: "2. Design Resilient Architectures", weight: "26%", topics: ["Multi-AZ & Multi-Region", "SQS, SNS & EventBridge Decoupling", "Auto Scaling & Route 53"] },
+        { name: "3. Design High-Performing Architectures", weight: "24%", topics: ["EC2, Lambda & Containers", "S3, EBS, EFS & FSx", "RDS, DynamoDB & ElastiCache"] },
+        { name: "4. Design Cost-Optimized Architectures", weight: "20%", topics: ["Savings Plans & Spot Instances", "S3 Lifecycle & Intelligent-Tiering", "Data Transfer Optimization"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "AWS Developer Associate DVA-C02": {
+    slug: "aws-dva-c02",
+    examName: "AWS Developer Associate DVA-C02",
+    aliases: ["AWS Developer", "DVA-C02"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates developing, deploying, securing, and debugging cloud-native applications on AWS.",
+      questionPattern: { style: "scenario-based", mix: "75% serverless/SDK/CI-CD scenarios, 25% API & debugging concepts", description: "Scenarios on Lambda, API Gateway, DynamoDB, Cognito, CodePipeline, SAM, and X-Ray debugging." },
+      domains: [
+        { name: "1. Development with AWS Services", weight: "32%", topics: ["Lambda & Event Sources", "API Gateway", "DynamoDB & GSI/LSI", "SQS, SNS & Step Functions"] },
+        { name: "2. Security", weight: "26%", topics: ["IAM Roles & Policies", "Cognito Authentication", "KMS & Secrets Manager"] },
+        { name: "3. Deployment", weight: "24%", topics: ["CodeBuild, CodeDeploy & CodePipeline", "AWS SAM & CloudFormation", "Canary & Blue/Green"] },
+        { name: "4. Troubleshooting and Optimization", weight: "18%", topics: ["AWS X-Ray & CloudWatch Logs", "Lambda Performance & Cold Starts", "API Caching"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "AWS SysOps Administrator Associate": {
+    slug: "aws-soa-c02",
+    examName: "AWS SysOps Administrator Associate",
+    aliases: ["AWS SysOps", "SOA-C02", "SOA-C03"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates deploying, managing, monitoring, securing, and automating workloads on AWS.",
+      questionPattern: { style: "scenario-based", mix: "75% operational & troubleshooting scenarios, 25% networking & automation", description: "Scenarios on CloudWatch, Systems Manager, CloudFormation, Backup, Route 53, and VPC troubleshooting." },
+      domains: [
+        { name: "1. Monitoring, Logging, and Remediation", weight: "20%", topics: ["CloudWatch Metrics, Alarms & Logs", "EventBridge Remediation", "AWS Config"] },
+        { name: "2. Reliability and Business Continuity", weight: "16%", topics: ["Auto Scaling & ELB", "AWS Backup & Snapshots", "RDS Multi-AZ & Read Replicas"] },
+        { name: "3. Deployment, Provisioning, and Automation", weight: "18%", topics: ["CloudFormation StackSets", "Systems Manager (SSM)", "Patch Manager"] },
+        { name: "4. Security and Compliance", weight: "20%", topics: ["IAM & SCPs", "KMS & S3 Encryption", "GuardDuty & Inspector"] },
+        { name: "5. Networking and Content Delivery", weight: "26%", topics: ["VPC Routing, NAT & Transit Gateway", "Route 53", "CloudFront"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "AWS Solutions Architect Professional": {
+    slug: "aws-sap-c02",
+    examName: "AWS Solutions Architect Professional",
+    aliases: ["AWS SA Pro", "SAP-C02", "SAP-C03"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates advanced enterprise-scale multi-account architecture, migration, and workload modernization on AWS.",
+      questionPattern: { style: "case-study", mix: "90% complex multi-constraint enterprise scenarios, 10% migration & governance", description: "Long-form enterprise scenarios covering AWS Organizations, Control Tower, Direct Connect, hybrid DNS, and large-scale migrations." },
+      domains: [
+        { name: "1. Design Solutions for Organizational Complexity", weight: "26%", topics: ["AWS Organizations & Control Tower", "Hybrid Networking & Direct Connect", "Multi-Account IAM & SSO"] },
+        { name: "2. Design for New Solutions", weight: "29%", topics: ["Serverless & Event-Driven Scale", "Disaster Recovery (RTO/RPO)", "Global Data Architectures"] },
+        { name: "3. Continuous Improvement for Existing Solutions", weight: "25%", topics: ["Cost & Performance Modernization", "Reliability Engineering", "Security Automation"] },
+        { name: "4. Accelerate Workload Migration and Modernization", weight: "20%", topics: ["7 Rs Migration Strategy", "AWS DMS & Application Migration Service", "Containerization"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "AWS Cloud Practitioner CLF-C02": {
+    slug: "aws-clf-c02",
+    examName: "AWS Cloud Practitioner CLF-C02",
+    aliases: ["AWS Cloud Practitioner", "CLF-C02"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Foundational certification validating overall understanding of AWS Cloud concepts, core services, security, and pricing.",
+      questionPattern: { style: "theoretical", mix: "75% conceptual & service identification, 25% simple use-case scenarios", description: "Direct questions on AWS Shared Responsibility Model, core services, Well-Architected Framework, and billing/support plans." },
+      domains: [
+        { name: "1. Cloud Concepts", weight: "24%", topics: ["Cloud Value Proposition", "AWS Well-Architected Framework", "Cloud Adoption Framework"] },
+        { name: "2. Security and Compliance", weight: "30%", topics: ["Shared Responsibility Model", "IAM Basics", "Shield, WAF, Inspector & Artifact"] },
+        { name: "3. Cloud Technology and Services", weight: "34%", topics: ["EC2, Lambda, S3, EBS, RDS & DynamoDB", "VPC & Route 53", "Global Infrastructure"] },
+        { name: "4. Billing, Pricing, and Support", weight: "12%", topics: ["Pricing Models & Savings Plans", "AWS Budgets & Cost Explorer", "Support Plans"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "AWS Certified AI Practitioner (AIF-C01)": {
+    slug: "aws-aif-c01",
+    examName: "AWS Certified AI Practitioner (AIF-C01)",
+    aliases: ["AWS AI Practitioner", "AIF-C01"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Foundational certification covering AI/ML concepts, Generative AI, Amazon Bedrock, foundation model adaptation, and responsible AI.",
+      questionPattern: { style: "mixed", mix: "55% conceptual AI/GenAI questions, 45% applied AWS Bedrock/SageMaker scenarios", description: "Questions on ML types, transformers/tokens, Amazon Bedrock Knowledge Bases & Agents, prompt engineering, and Responsible AI." },
+      domains: [
+        { name: "1. Fundamentals of AI and ML", weight: "20%", topics: ["Supervised, Unsupervised & RL", "ML Lifecycle", "SageMaker & AI Services"] },
+        { name: "2. Fundamentals of GenAI", weight: "24%", topics: ["Foundation Models & LLMs", "Tokens, Embeddings & Attention", "Capabilities & Limitations"] },
+        { name: "3. Applications of Foundation Models", weight: "28%", topics: ["Amazon Bedrock", "Prompt Engineering", "RAG & Fine-Tuning", "Model Evaluation"] },
+        { name: "4. Guidelines for Responsible AI", weight: "14%", topics: ["Bias, Fairness & Explainability", "Bedrock Guardrails", "Human-in-the-Loop"] },
+        { name: "5. Security, Compliance, and Governance for AI Solutions", weight: "14%", topics: ["Data Privacy & IAM for Bedrock", "Prompt Injection Defense", "Model Governance"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "AWS Certified Machine Learning Engineer Associate (MLA-C02)": {
+    slug: "aws-mla-c02",
+    examName: "AWS Certified Machine Learning Engineer Associate (MLA-C02)",
+    aliases: ["AWS ML Engineer Assoc.", "MLA-C02"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates building, deploying, orchestrating, monitoring, and securing ML and foundation model workflows on AWS.",
+      questionPattern: { style: "scenario-based", mix: "80% SageMaker/Bedrock engineering scenarios, 20% ML optimization", description: "Scenarios covering SageMaker Pipelines, Feature Store, distributed training, endpoint autoscaling, and Model Monitor." },
+      domains: [
+        { name: "1. Data Preparation for ML and AI", weight: "28%", topics: ["Glue, EMR & Data Wrangler", "SageMaker Feature Store", "Data Quality & Transformation"] },
+        { name: "2. ML Model and Foundation Model (FM) Development", weight: "24%", topics: ["SageMaker Training & Tuning", "FM Fine-Tuning & PEFT", "Evaluation Metrics"] },
+        { name: "3. Deployment and Orchestration of ML and AI Workflows", weight: "24%", topics: ["SageMaker Endpoints (Real-time, Async, Serverless)", "SageMaker Pipelines", "CI/CD"] },
+        { name: "4. Operating, Monitoring, and Securing ML and AI Solutions", weight: "24%", topics: ["SageMaker Model Monitor & Clarify", "Drift Detection", "VPC, KMS & IAM"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "AWS Certified Generative AI Developer Professional (AIP-C01)": {
+    slug: "aws-aip-c01",
+    examName: "AWS Certified Generative AI Developer Professional (AIP-C01)",
+    aliases: ["AWS GenAI Dev Pro", "AIP-C01"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Professional-level certification for building production-grade GenAI applications, RAG pipelines, and agentic systems on Amazon Bedrock.",
+      questionPattern: { style: "case-study", mix: "85% production GenAI architecture & implementation scenarios, 15% safety & testing", description: "Senior scenarios on Bedrock Agents, Knowledge Bases, vector stores (OpenSearch/Aurora pgvector), Guardrails, latency/cost tuning, and LLM evals." },
+      domains: [
+        { name: "1. Foundation Model Integration, Data Management, and Compliance", weight: "31%", topics: ["Vector Databases & Chunking", "Bedrock Knowledge Bases", "Model Selection & Routing"] },
+        { name: "2. Implementation and Integration", weight: "26%", topics: ["Bedrock Agents & Action Groups", "Streaming & Tool Calling", "Prompt Flows"] },
+        { name: "3. AI Safety, Security, and Governance", weight: "20%", topics: ["Bedrock Guardrails", "PII Redaction & Prompt Injection", "IAM & VPC Endpoints"] },
+        { name: "4. Operational Efficiency and Optimization for GenAI Applications", weight: "12%", topics: ["Provisioned Throughput", "Prompt Caching & Token Cost", "Latency Optimization"] },
+        { name: "5. Testing, Validation, and Troubleshooting", weight: "11%", topics: ["Automated LLM Evaluation", "Tracing & Hallucination Debugging", "Regression Suites"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "AWS Certified AI Business Strategist (AIB-C01)": {
+    slug: "aws-aib-c01",
+    examName: "AWS Certified AI Business Strategist (AIB-C01)",
+    aliases: ["AWS AI Strategist", "AIB-C01"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates leading enterprise AI strategy, ROI framing, governance, and organizational transformation using AWS AI services.",
+      questionPattern: { style: "scenario-based", mix: "75% business strategy & leadership scenarios, 25% AI literacy & governance", description: "Leadership scenarios evaluating AI use-case prioritization, ROI/TCO, responsible AI policies, and change management." },
+      domains: [
+        { name: "1. AI Fundamentals and Literacy", weight: "24%", topics: ["ML vs GenAI vs Agentic AI", "Capabilities & Risks", "AWS AI Portfolio"] },
+        { name: "2. AI Strategy and Business Value Creation", weight: "28%", topics: ["Use Case Prioritization", "ROI, TCO & Build vs Buy", "Success KPIs"] },
+        { name: "3. AI Governance and Responsible AI Leadership", weight: "24%", topics: ["Enterprise AI Policy", "Risk, Compliance & IP", "Transparency & Fairness"] },
+        { name: "4. Business Readiness, Leadership, and AI Transformation", weight: "24%", topics: ["Operating Models", "Workforce Upskilling", "Change Management"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+
+  // ── MICROSOFT AZURE (6) ──
+  "Microsoft Azure AZ-900 Fundamentals": {
+    slug: "azure-az-900",
+    examName: "Microsoft Azure AZ-900 Fundamentals",
+    aliases: ["Azure AZ-900", "AZ-900"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Foundational certification covering cloud concepts, core Azure architecture and services, and Azure management and governance. (Passing score: 700/1000).",
+      questionPattern: { style: "theoretical", mix: "80% conceptual & service identification, 20% simple scenarios", description: "Direct questions on IaaS/PaaS/SaaS, Azure regions/AZs, compute/networking/storage services, Entra ID, and Cost Management." },
+      domains: [
+        { name: "1. Describe cloud concepts", weight: "25-30%", topics: ["Shared Responsibility", "Cloud Models (Public/Private/Hybrid)", "IaaS, PaaS & SaaS"] },
+        { name: "2. Describe Azure architecture and services", weight: "35-40%", topics: ["Regions, Availability Zones & Subscriptions", "VMs, Containers, App Service & Functions", "VNets, Storage & Databases"] },
+        { name: "3. Describe Azure management and governance", weight: "30-35%", topics: ["Cost Management & Pricing Calculator", "Azure Policy & RBAC", "Azure Monitor & Arc"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Microsoft Azure AZ-104 Administrator": {
+    slug: "azure-az-104",
+    examName: "Microsoft Azure AZ-104 Administrator",
+    aliases: ["Azure AZ-104", "AZ-104"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates implementing, managing, and monitoring an organization's Microsoft Azure environment including identity, governance, storage, compute, and networking.",
+      questionPattern: { style: "scenario-based", mix: "75% practical Azure admin & CLI/ARM scenarios, 25% RBAC & networking rules", description: "Scenarios covering Entra ID RBAC, Storage redundancy & SAS, VM Scale Sets & Containers, VNet peering/NSGs, and Azure Monitor." },
+      domains: [
+        { name: "1. Manage Azure identities and governance", weight: "20-25%", topics: ["Microsoft Entra ID", "RBAC & Custom Roles", "Azure Policy & Subscriptions"] },
+        { name: "2. Implement and manage storage", weight: "15-20%", topics: ["Storage Accounts & Redundancy", "Blob Lifecycle & SAS Tokens", "Azure Files"] },
+        { name: "3. Deploy and manage Azure compute resources", weight: "20-25%", topics: ["ARM/Bicep Templates", "VMs & Scale Sets", "App Service & Container Apps/AKS"] },
+        { name: "4. Implement and manage virtual networking", weight: "15-20%", topics: ["VNets, Subnets & Peering", "NSGs, Azure Firewall & Bastion", "Load Balancer & App Gateway"] },
+        { name: "5. Monitor and maintain Azure resources", weight: "10-15%", topics: ["Azure Monitor & Log Analytics", "Alerts & Action Groups", "Azure Backup & Site Recovery"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Microsoft Azure AI Fundamentals (AI-901)": {
+    slug: "azure-ai-901",
+    examName: "Microsoft Azure AI Fundamentals (AI-901)",
+    aliases: ["Azure AI-901", "AI-901", "AI-900"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Foundational certification validating AI and ML concepts, computer vision, NLP, and generative AI workloads on Microsoft Azure. (Passing score: 700/1000).",
+      questionPattern: { style: "theoretical", mix: "75% conceptual AI/ML & Azure service matching, 25% scenario-based", description: "Questions matching business problems to Azure AI services (Vision, Language, Speech, Document Intelligence, Azure OpenAI) and Responsible AI principles." },
+      domains: [
+        { name: "1. AI Workloads & Responsible AI", weight: "20%", topics: ["Common AI Workloads", "Microsoft Responsible AI Principles", "Fairness, Privacy & Transparency"] },
+        { name: "2. Machine Learning Principles on Azure", weight: "20%", topics: ["Regression, Classification & Clustering", "Azure ML Studio & Automated ML"] },
+        { name: "3. Computer Vision & Document Intelligence", weight: "20%", topics: ["Azure AI Vision", "OCR & Face Detection", "Azure AI Document Intelligence"] },
+        { name: "4. Natural Language Processing (NLP)", weight: "20%", topics: ["Azure AI Language", "Sentiment, NER & Key Phrase Extraction", "Azure AI Speech & Translator"] },
+        { name: "5. Generative AI on Azure", weight: "20%", topics: ["Azure OpenAI Service", "Microsoft Foundry", "Prompting & Content Safety"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Microsoft Azure AI Apps and Agents Developer Associate (AI-103)": {
+    slug: "azure-ai-103",
+    examName: "Microsoft Azure AI Apps and Agents Developer Associate (AI-103)",
+    aliases: ["Azure AI-103 Agents", "AI-103"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates building generative AI, agentic systems, vision, NLP, and information extraction solutions using Microsoft Foundry and Azure AI services.",
+      questionPattern: { style: "scenario-based", mix: "75% Azure AI SDK/REST & agentic scenarios, 25% security & model concepts", description: "Developer scenarios covering Microsoft Foundry, Agent Service, RAG with Azure AI Search, Content Safety, Vision, and Document Intelligence." },
+      domains: [
+        { name: "1. Plan and manage an Azure AI solution", weight: "25-30%", topics: ["Microsoft Foundry Hubs & Projects", "Authentication, Keys & Managed Identity", "Content Safety & Monitoring"] },
+        { name: "2. Implement generative AI and agentic solutions", weight: "30-35%", topics: ["Azure OpenAI & Model Catalog", "Azure AI Agent Service & Tools", "RAG with Azure AI Search"] },
+        { name: "3. Implement computer vision solutions", weight: "10-15%", topics: ["Image Analysis & Custom Vision", "Video Indexer"] },
+        { name: "4. Implement text analysis solutions", weight: "10-15%", topics: ["Custom Text Classification & NER", "Question Answering & Speech"] },
+        { name: "5. Implement information extraction solutions", weight: "10-15%", topics: ["Azure AI Document Intelligence", "Custom Extraction Models", "Content Understanding"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Microsoft Azure AI Cloud Developer Associate (AI-200)": {
+    slug: "azure-ai-200",
+    examName: "Microsoft Azure AI Cloud Developer Associate (AI-200)",
+    aliases: ["Azure AI-200", "AI-200"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates backend cloud developers building containerized AI apps, vector data integrations, and secure telemetry-enabled services on Azure.",
+      questionPattern: { style: "practical", mix: "70% cloud backend & container/SDK scenarios, 30% security & data plumbing", description: "Scenarios covering Azure Container Apps/AKS, Cosmos DB & Azure AI Search vector storage, Key Vault, and Application Insights." },
+      domains: [
+        { name: "1. Develop containerized solutions on Azure", weight: "20-25%", topics: ["Azure Container Registry", "Azure Container Apps", "AKS Workloads"] },
+        { name: "2. Develop AI solutions by using Azure data management services", weight: "30-35%", topics: ["Cosmos DB Vector Search", "Azure AI Search", "Blob Storage & Caching"] },
+        { name: "3. Connect to and consume Azure services", weight: "20-25%", topics: ["Service Bus & Event Grid", "API Management", "Managed Identities"] },
+        { name: "4. Secure, monitor, and troubleshoot Azure solutions", weight: "20-25%", topics: ["Key Vault", "Application Insights & OpenTelemetry", "Diagnostics"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Microsoft Azure MLOps / GenAIOps Solution Expert (AI-300)": {
+    slug: "azure-ai-300",
+    examName: "Microsoft Azure MLOps / GenAIOps Solution Expert (AI-300)",
+    aliases: ["Azure AI-300 Expert", "AI-300"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Expert-level certification for operationalizing ML models and GenAI workflows (MLOps/GenAIOps), quality assurance, and performance optimization on Azure.",
+      questionPattern: { style: "case-study", mix: "80% enterprise MLOps & GenAIOps scenarios, 20% observability & optimization", description: "Expert scenarios on Azure ML Pipelines, Prompt Flow / Foundry evals, automated CI/CD gates, drift detection, and cost/latency tuning." },
+      domains: [
+        { name: "1. Implement machine learning model lifecycle and operations", weight: "25-30%", topics: ["Azure ML Registries & Environments", "Automated Retraining", "Model Versioning"] },
+        { name: "2. Design and implement a GenAIOps infrastructure", weight: "20-25%", topics: ["Prompt & Model Versioning", "CI/CD for GenAI Apps", "Evaluation Pipelines"] },
+        { name: "3. Design and implement an MLOps infrastructure", weight: "15-20%", topics: ["GitHub Actions / Azure DevOps for ML", "Compute Governance", "IaC"] },
+        { name: "4. Implement generative AI quality assurance and observability", weight: "10-15%", topics: ["Groundedness, Relevance & Safety Evals", "Tracing & Telemetry", "Drift Monitoring"] },
+        { name: "5. Optimize generative AI systems and model performance", weight: "10-15%", topics: ["Quantization & Caching", "PTU vs Pay-as-you-go", "Throughput & Latency"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+
+  // ── NVIDIA NCP-AIO (1) ──
+  "NVIDIA-Certified Professional: AI Infrastructure & Operations (NCP-AIO)": {
+    slug: "nvidia-ncp-aio",
+    examName: "NVIDIA-Certified Professional: AI Infrastructure & Operations (NCP-AIO)",
+    aliases: ["NVIDIA NCP-AIO", "NCP-AIO"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates deploying, administering, orchestrating, and troubleshooting enterprise GPU AI clusters using Base Command Manager, Slurm, Kubernetes, and DCGM.",
+      questionPattern: { style: "practical", mix: "70% GPU cluster operations & CLI troubleshooting scenarios, 30% architecture", description: "Operational scenarios on BCM installation, Slurm & Kubernetes GPU scheduling, MIG partitioning, nvidia-smi/DCGM, and NVLink/Magnum IO debugging." },
+      domains: [
+        { name: "1. Install and Deploy", weight: "31-32%", topics: ["Base Command Manager (BCM)", "GPU Architecture & Networking", "Cluster Deployment"] },
+        { name: "2. Administration", weight: "23-28%", topics: ["Slurm Cluster Management", "MIG Configuration", "Run:ai & Fleet Command"] },
+        { name: "3. Workload Management", weight: "20-23%", topics: ["Kubernetes GPU Operator", "Resource Allocation", "nvidia-smi, DCGM & NVSM"] },
+        { name: "4. Troubleshooting and Optimization", weight: "12-23%", topics: ["Fabric Manager & NVLink/NVSwitch", "Magnum IO & RDMA", "Storage & Container Debugging"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+
+  // ── SNOWFLAKE / DBT / KUBERNETES (4) ──
+  "Snowflake SnowPro Core": {
+    slug: "snowflake-snowpro-core",
+    examName: "Snowflake SnowPro Core",
+    aliases: ["SnowPro Core", "COF-C03"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates core knowledge of Snowflake AI Data Cloud architecture, virtual warehouses, governance, data loading/unloading, and secure data sharing. (COF-C03).",
+      questionPattern: { style: "theoretical", mix: "60% conceptual & architecture rules, 40% SQL/warehouse scenarios", description: "Questions on 3-layer architecture, micro-partitions, Time Travel/Fail-safe, RBAC, Snowpipe, caching layers, and Secure Data Sharing." },
+      domains: [
+        { name: "1. Snowflake AI Data Cloud Features and Architecture", weight: "31%", topics: ["3-Layer Architecture", "Micro-Partitions & Clustering", "Cortex AI, Iceberg & Dynamic Tables"] },
+        { name: "2. Performance Optimization, Querying, and Transformation", weight: "21%", topics: ["Virtual Warehouses & Scaling", "Result/Metadata/Warehouse Caching", "Semi-Structured Data (VARIANT)"] },
+        { name: "3. Account Management and Data Governance", weight: "20%", topics: ["RBAC & Network Policies", "Dynamic Data Masking", "Time Travel, Fail-Safe & Cloning"] },
+        { name: "4. Data Loading, Unloading, and Connectivity", weight: "18%", topics: ["Internal & External Stages", "COPY INTO & Snowpipe", "Connectors & SnowSQL"] },
+        { name: "5. Data Collaboration", weight: "10%", topics: ["Secure Data Sharing", "Snowflake Marketplace", "Reader Accounts & Clean Rooms"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Snowflake SnowPro Advanced Data Engineer": {
+    slug: "snowflake-snowpro-de",
+    examName: "Snowflake SnowPro Advanced Data Engineer",
+    aliases: ["SnowPro Data Engineer", "DEA-C02"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates advanced data engineering on Snowflake including streaming ingestion, Snowpark, task graphs, performance tuning, and security. (DEA-C02).",
+      questionPattern: { style: "scenario-based", mix: "75% hands-on pipeline & optimization scenarios, 25% storage/security rules", description: "Scenarios covering Snowpipe Streaming, Streams & Tasks, Dynamic Tables, Snowpark, Search Optimization, and Row Access Policies." },
+      domains: [
+        { name: "1. Data Movement", weight: "25-30%", topics: ["Snowpipe & Snowpipe Streaming", "Kafka Connector & Replication", "External Tables"] },
+        { name: "2. Data Transformation", weight: "25-30%", topics: ["Streams, Tasks & Dynamic Tables", "Snowpark & Stored Procedures", "JSON/Parquet Processing"] },
+        { name: "3. Performance Optimization", weight: "20-25%", topics: ["Clustering Keys", "Materialized Views & Search Optimization", "Query Profile Tuning"] },
+        { name: "4. Storage and Data Protection", weight: "10-15%", topics: ["Zero-Copy Cloning", "Time Travel & Fail-Safe", "Permanent/Transient/Temp Tables"] },
+        { name: "5. Security", weight: "10-15%", topics: ["Secure Views & Row Access Policies", "Data Masking", "Storage & API Integrations"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "dbt Certified Analytics Engineer": {
+    slug: "dbt-analytics-engineer",
+    examName: "dbt Certified Analytics Engineer",
+    aliases: ["dbt Analytics Eng."],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates building, testing, documenting, governing, and deploying modular analytics engineering projects with dbt.",
+      questionPattern: { style: "practical", mix: "70% practical dbt/Jinja/YAML/CLI scenarios, 30% modeling & governance concepts", description: "Scenarios covering incremental models, Jinja/macros, schema/unit tests, sources/packages, slim CI (--state/defer), and model contracts." },
+      domains: [
+        { name: "1. Developing and Optimizing dbt Models", weight: "Core", topics: ["Materializations (View, Table, Incremental, Ephemeral)", "Jinja & Macros", "ref() & Modularity"] },
+        { name: "2. Managing dbt Model Governance", weight: "Core", topics: ["Model Contracts & Constraints", "Model Versions & Access", "Documentation"] },
+        { name: "3. Debugging Data Modeling Errors", weight: "Core", topics: ["Compilation vs Runtime Errors", "DAG & Dependency Cycles", "SQL Debugging"] },
+        { name: "4. Troubleshooting and Optimizing dbt Pipelines", weight: "Core", topics: ["Incremental Strategies", "Hooks & Threads", "Warehouse Pushdown"] },
+        { name: "5. Implementing dbt Tests", weight: "Core", topics: ["Generic & Singular Data Tests", "Unit Tests", "Severity & Store Failures"] },
+        { name: "6. Implementing and Maintaining External Dependencies", weight: "Core", topics: ["Sources & Source Freshness", "Packages & Exposures", "Seeds & Snapshots"] },
+        { name: "7. Leveraging dbt State", weight: "Core", topics: ["Slim CI/CD", "--state & --defer Flags", "Node Selection Syntax"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Certified Kubernetes Administrator CKA": {
+    slug: "cncf-cka",
+    examName: "Certified Kubernetes Administrator CKA",
+    aliases: ["CKA"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "CNCF performance-based certification validating Kubernetes cluster administration, networking, storage, scheduling, and troubleshooting.",
+      questionPattern: { style: "practical", mix: "85% kubectl/cluster troubleshooting & configuration scenarios, 15% architecture", description: "Hands-on CLI scenarios covering kubeadm upgrades, etcd backup/restore, RBAC, NetworkPolicies, Ingress/Gateway, PVCs, and pod/node debugging." },
+      domains: [
+        { name: "1. Troubleshooting", weight: "30%", topics: ["Node & Control Plane Debugging", "Pod/Container CrashLoopBackOff", "DNS & Networking Failures"] },
+        { name: "2. Cluster Architecture, Installation & Configuration", weight: "25%", topics: ["kubeadm Cluster Setup & Upgrades", "etcd Backup & Restore", "RBAC & ServiceAccounts"] },
+        { name: "3. Services & Networking", weight: "20%", topics: ["ClusterIP, NodePort & LoadBalancer", "Ingress & Gateway API", "NetworkPolicies & CoreDNS"] },
+        { name: "4. Workloads & Scheduling", weight: "15%", topics: ["Deployments, DaemonSets & Jobs", "Taints, Tolerations & Affinity", "Resource Limits & HPA"] },
+        { name: "5. Storage", weight: "10%", topics: ["StorageClasses", "PersistentVolumes & PVCs", "Access Modes & Volume Expansion"] }
+      ]
+    },
+    notes: [],
+    questions: []
   }
 };
 

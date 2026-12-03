@@ -46,7 +46,7 @@ The 4-step onboarding wizard will guide you through everything:
 ## ✨ Features
 
 - 🎯 **Multi-exam profiles & switcher** — Switch between exams anytime from the sidebar (`⇄`) via dropdown, presets, or custom exam; each profile keeps its own questions, curriculum, study plan, notes, and history in `localStorage`
-- 📋 **Exam curriculum** — Claude tracks (`CCAO-F`, `CCDV-F`, `CCDV-P`, `CCAR-F`, `CCAR-P`) load a bundled curriculum automatically; for other exams, your configured AI provider generates the curriculum domains & weights (or you can upload `.txt`/`.md`/`.pdf`/`.docx` or paste your own)
+- 📋 **Exam curriculum** — All **43 built-in exam presets** load a bundled curriculum automatically (no manual upload or API call needed); for custom exams, your configured AI provider generates the curriculum domains & weights (or you can upload `.txt`/`.md`/`.pdf`/`.docx` or paste your own)
 - 🧩 **Question pattern / style control** — Uses the exam's question pattern (scenario-based, theoretical/conceptual, case-study, or code/SQL/CLI) or lets you override it in AI Discovery and the Generate modal
 - 📅 **Dedicated Study Plan & Video Classes tab** — Separate sidebar tab (`📅 Study Plan`) with **Build Your Study Schedule** at the top (day-by-day AI roadmap, task checkboxes, and a 5-question **Quick Trivia** check on completion), followed by **Curated Video Classes & Lessons** grouped by curriculum section with inline YouTube streaming
 - 🧠 **Bundled Claude Certifications pack** — Includes 5 Claude tracks (`CCAO-F`, `CCDV-F`, `CCDV-P`, `CCAR-F`, `CCAR-P`) with 390 questions, domain blueprints, study notes, and cheat sheets from `CLAUDE-CERTIFICATIONS` in `data/claude-certifications.js` (no manual import needed)
@@ -83,7 +83,7 @@ The 4-step onboarding wizard will guide you through everything:
 | `app.js` | AI client (Groq/Gemini/OpenAI), exam engine, profiles, curriculum & study plan logic |
 | `style.css` | Full dark-mode design system, scrollable layout & dark-themed dropdowns |
 | `data/claude-certifications.js` | Built-in Claude certifications pack (curricula, study notes, cheat sheets & 390 questions) |
-| `data/builtin-curricula.js` | Built-in curricula & curated videos pack (`GH-600`, `NCP-GENL`, and curated courses) |
+| `data/builtin-curricula.js` | Built-in curricula & curated videos pack for all non-Claude preset exams (GCP, AWS, Databricks, Azure, GitHub, NVIDIA, Snowflake, dbt, CKA) |
 | `server.py` | Optional local HTTP server with client error logging to `logs/examforge.log` |
 
 ---
