@@ -1,5 +1,5 @@
-# ExamForge 🎓
-**AI-powered mock exam coach — any certification, any exam.**
+# ExamForge 🎓 `v2.0`
+**AI-powered exam prep & study companion — curriculum blueprints, curated video classes, personalized study plans, quick trivia, and mock exams.**
 
 > Works entirely in your browser. No server. No install. Just open `index.html`.
 

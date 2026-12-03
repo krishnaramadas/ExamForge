@@ -1,5 +1,5 @@
 /**
- * ExamForge — AI-Powered Mock Exam App
+ * ExamForge v2.0 — AI-Powered Exam Prep & Study Companion
  * app.js — Core application logic
  * Supports: Groq, Google Gemini, and OpenAI (GPT)
  */
