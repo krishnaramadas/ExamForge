@@ -178,9 +178,30 @@ window.BUILTIN_VIDEOS = [
   },
   {
     id: "ZxxFXLH6Z1g",
-    title: "GitHub Copilot & Agentic AI Workflows (GH-600)",
+    title: "Azure AI Fundamentals (AI-900 / AI-901) Roadmap",
     channel: "YouTube",
-    tags: ["github", "gh-600", "agentic", "copilot"],
-    sectionTags: ["sdlc", "agent", "tool", "mcp", "memory", "state", "evaluation", "multi-agent", "guardrail"]
+    tags: ["azure", "ai-900", "ai-901", "ai-103", "ai-200", "ai-300"],
+    sectionTags: ["ai", "generative", "agent", "ml", "vision", "nlp"]
+  },
+  {
+    id: "bgj20o0kYKg",
+    title: "The Agentic AI Developer: Deep Dive into GitHub GH-600",
+    channel: "Microsoft Reactor",
+    tags: ["github", "gh-600"],
+    sectionTags: ["sdlc", "architecture", "agent", "multi-agent", "guardrail", "accountability"]
+  },
+  {
+    id: "w-Sdb12coVg",
+    title: "GH-600 Full Course: GitHub Certified Agentic AI Developer",
+    channel: "YouTube",
+    tags: ["github", "gh-600"],
+    sectionTags: ["tool", "mcp", "environment", "memory", "state", "execution"]
+  },
+  {
+    id: "DcW5bLbzQdk",
+    title: "GitHub Agentic AI Developer (GH-600): Complete Exam Prep",
+    channel: "YouTube",
+    tags: ["github", "gh-600"],
+    sectionTags: ["evaluation", "error", "tuning", "guardrail", "multi-agent"]
   }
 ];
