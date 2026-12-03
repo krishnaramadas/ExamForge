@@ -96,21 +96,21 @@ window.BUILTIN_VIDEOS = [
     id: "TqC1qOfiVcQ",
     title: "Claude Agent SDK [Full Workshop] — Thariq Shihipar",
     channel: "Anthropic",
-    tags: ["claude", "agent", "ccdv", "ccar", "ccao", "anthropic"],
+    tags: ["claude", "ccdv", "ccar", "ccao", "anthropic"],
     sectionTags: ["agent", "orchestration", "workflow", "architecture", "claude code", "evaluation", "debugging"]
   },
   {
     id: "aZLr962R6Ag",
     title: "Building with MCP and the Claude API",
     channel: "Anthropic",
-    tags: ["claude", "mcp", "api", "ccdv", "ccar", "anthropic"],
+    tags: ["claude", "ccdv", "ccar", "anthropic"],
     sectionTags: ["mcp", "tool", "integration", "application", "api", "prompt", "context", "security"]
   },
   {
     id: "EFmdQfFnPbY",
     title: "Claude Agent SDK Explained: Agent Loop, Subagents, Hooks & MCP",
     channel: "YouTube",
-    tags: ["claude", "agent", "mcp", "ccdv", "ccar", "anthropic"],
+    tags: ["claude", "ccdv", "ccar", "anthropic"],
     sectionTags: ["agent", "orchestration", "subagent", "tool", "mcp", "guardrail", "memory", "context"]
   },
   {
