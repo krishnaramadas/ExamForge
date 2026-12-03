@@ -151,6 +151,151 @@ window.BUILTIN_CURRICULA = {
       }
     ],
     questions: []
+  },
+  "Databricks Certified Generative AI Engineer Associate": {
+    slug: "databricks-genai-engineer",
+    examName: "Databricks Certified Generative AI Engineer Associate",
+    aliases: ["Databricks GenAI Engineer", "Databricks Generative AI Engineer Associate"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates designing and building production LLM/RAG applications on Databricks using Vector Search, Model Serving, MLflow, and Unity Catalog. (45 scored questions, 90 minutes, 2-year validity).",
+      questionPattern: {
+        style: "scenario-based",
+        mix: "75% Databricks GenAI engineering scenarios, 25% RAG & governance concepts",
+        description: "Applied scenarios testing RAG pipelines, chunking/embeddings, Databricks Vector Search, Model Serving, MLflow evaluation, and Unity Catalog governance."
+      },
+      domains: [
+        { name: "1. Design Applications", weight: "14%", topics: ["Prompt Engineering", "RAG Architecture", "Model & Embedding Selection", "Guardrails"] },
+        { name: "2. Data Preparation", weight: "14%", topics: ["Unstructured Data Chunking", "Document Parsing", "Databricks Vector Search", "Delta Lake & Embeddings"] },
+        { name: "3. Application Development", weight: "30%", topics: ["LLM Chains & Agents", "LangChain / Mosaic AI Agent Framework", "Tool Calling", "Context Assembly"] },
+        { name: "4. Assembling and Deploying Apps", weight: "22%", topics: ["Databricks Model Serving", "MLflow Model Packaging", "Endpoint Scaling & Latency", "Foundation Model APIs"] },
+        { name: "5. Governance", weight: "8%", topics: ["Unity Catalog Permissions", "Data Privacy & PII", "Access Controls", "Compliance"] },
+        { name: "6. Evaluation and Monitoring", weight: "12%", topics: ["MLflow Evaluate", "LLM-as-a-Judge", "Inference Tables", "Lakehouse Monitoring"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Databricks Certified Context Engineer Associate": {
+    slug: "databricks-context-engineer",
+    examName: "Databricks Certified Context Engineer Associate",
+    aliases: ["Databricks Context Engineer", "Databricks Context Engineer Associate"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Evaluates designing, assembling, governing, and optimizing the information that AI agent systems receive at inference time on Databricks.",
+      questionPattern: {
+        style: "scenario-based",
+        mix: "75% agent context & retrieval engineering scenarios, 25% memory & governance concepts",
+        description: "Scenarios covering context failure modes, Databricks AI Search & Genie, Lakebase memory, MCP tool context, context compaction, and Unity Catalog governance."
+      },
+      domains: [
+        { name: "1. Foundations of Context Engineering", weight: "16%", topics: ["Context Failure Modes (Poisoning, Distraction, Confusion, Clash)", "Attention Budgets", "Context-Length Degradation"] },
+        { name: "2. System Prompt and Instruction Design", weight: "9%", topics: ["Structured Instructions", "Few-Shot Construction", "Behavioral Constraints"] },
+        { name: "3. Knowledge Retrieval and Genie Configuration", weight: "20%", topics: ["Databricks AI Search", "Semantic Search & Embeddings", "Genie Spaces & Trusted Business Context"] },
+        { name: "4. Memory Architecture with Lakebase and MLflow", weight: "18%", topics: ["Short-Term & Long-Term Memory with Lakebase", "Session Persistence", "MLflow Agent Evaluation & State Tracking"] },
+        { name: "5. Tool Design, MCP, and Agent Context", weight: "13%", topics: ["Model Context Protocol (MCP)", "Tool-Result Scoping", "Tool Schemas & Skills"] },
+        { name: "6. Context Compression and Compaction", weight: "11%", topics: ["Smart Trimming", "Context Compaction", "Summarization Techniques"] },
+        { name: "7. Multi-Agent and Long-Horizon Task Design", weight: "13%", topics: ["Multi-Agent Handoff Contexts", "Long-Horizon Workflows", "Unity Catalog Governance & PII"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Databricks Certified Data Engineer Associate": {
+    slug: "databricks-data-engineer-associate",
+    examName: "Databricks Certified Data Engineer Associate",
+    aliases: ["Databricks DE Associate", "Databricks Data Engineer Associate"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates core data engineering on the Databricks Lakehouse Platform using Spark SQL, PySpark, Delta Lake, Lakeflow Jobs, and Unity Catalog. (45 scored questions, 90 minutes, 2-year validity).",
+      questionPattern: {
+        style: "practical",
+        mix: "60% practical Spark/SQL/Delta scenarios & code snippets, 40% Lakehouse & governance concepts",
+        description: "Questions testing PySpark/Spark SQL transformations, Auto Loader, Delta Live Tables / Lakeflow, Unity Catalog permissions, and CI/CD."
+      },
+      domains: [
+        { name: "1. Data Transformation and Modeling", weight: "22%", topics: ["PySpark & Spark SQL", "Medallion Architecture", "Delta Lake Tables & Views", "UDFs & Complex Types"] },
+        { name: "2. Data Ingestion and Loading", weight: "21%", topics: ["Auto Loader", "COPY INTO", "Structured Streaming", "Batch & Incremental Ingestion"] },
+        { name: "3. Working with Lakeflow Jobs", weight: "16%", topics: ["Multi-Task Workflows", "Job Scheduling & Triggers", "Parameters & Retries", "Alerts"] },
+        { name: "4. Governance and Security", weight: "15%", topics: ["Unity Catalog", "Metastores, Catalogs & Schemas", "GRANT / REVOKE", "Row/Column Security"] },
+        { name: "5. Implementing CI/CD", weight: "10%", topics: ["Databricks Asset Bundles (DABs)", "Git Folders (Repos)", "Environment Promotion"] },
+        { name: "6. Troubleshooting, Monitoring, and Optimization", weight: "10%", topics: ["Spark UI & Query Plans", "Z-Ordering & Liquid Clustering", "OPTIMIZE & VACUUM"] },
+        { name: "7. Databricks Intelligence Platform", weight: "6%", topics: ["Workspace Architecture", "Compute Clusters & SQL Warehouses", "Serverless Compute"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Databricks Certified Data Engineer Professional": {
+    slug: "databricks-data-engineer-professional",
+    examName: "Databricks Certified Data Engineer Professional",
+    aliases: ["Databricks DE Professional", "Databricks Data Engineer Professional"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates advanced production data engineering on Databricks: scalable Python/SQL pipelines, performance tuning, security, monitoring, CI/CD, and Delta Sharing.",
+      questionPattern: {
+        style: "case-study",
+        mix: "75% production engineering & optimization scenarios, 25% architecture & security",
+        description: "Advanced scenarios covering Change Data Feed, streaming watermarks, skew/spill tuning, secrets/compliance, Asset Bundles CI/CD, and Delta Sharing."
+      },
+      domains: [
+        { name: "1. Developing Code for Data Processing using Python and SQL", weight: "22%", topics: ["Structured Streaming & Watermarks", "Change Data Feed (CDF)", "PySpark Optimization", "Modular Pipelines"] },
+        { name: "2. Cost & Performance Optimisation", weight: "13%", topics: ["Photon & AQE", "Liquid Clustering & Partitioning", "Skew & Spill Mitigation", "Cluster Sizing"] },
+        { name: "3. Data Transformation, Cleansing, and Quality", weight: "10%", topics: ["DLT Expectations", "Deduplication & SCD Type 2", "Schema Evolution"] },
+        { name: "4. Monitoring and Alerting", weight: "10%", topics: ["System Tables", "Event Logs", "Job Telemetry & Alerts"] },
+        { name: "5. Ensuring Data Security and Compliance", weight: "10%", topics: ["Unity Catalog Policies", "Secrets Management", "GDPR / PII Anonymization"] },
+        { name: "6. Debugging and Deploying", weight: "10%", topics: ["Databricks Asset Bundles", "Unit & Integration Testing", "CI/CD Pipelines"] },
+        { name: "7. Data Ingestion & Acquisition", weight: "7%", topics: ["Auto Loader Rescue Data", "Kafka & Event Hubs", "Lakehouse Federation"] },
+        { name: "8. Data Governance", weight: "7%", topics: ["Data Lineage", "Audit Logs", "Catalog Isolation"] },
+        { name: "9. Data Modelling", weight: "6%", topics: ["Dimensional Modeling", "Medallion Layer Design", "Merge Strategies"] },
+        { name: "10. Data Sharing and Federation", weight: "5%", topics: ["Delta Sharing", "Lakehouse Federation", "External Locations"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Databricks Certified Machine Learning Associate": {
+    slug: "databricks-ml-associate",
+    examName: "Databricks Certified Machine Learning Associate",
+    aliases: ["Databricks ML Associate", "Databricks Machine Learning Associate"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates foundational ML and MLOps workflows on Databricks using Feature Store, AutoML, MLflow, Spark ML, and Model Serving. (48 scored questions, 90 minutes).",
+      questionPattern: {
+        style: "scenario-based",
+        mix: "65% applied ML workflow scenarios, 35% MLflow/Spark ML concepts",
+        description: "Questions testing Databricks AutoML, Feature Engineering in Unity Catalog, MLflow experiment tracking, hyperparameter tuning with Hyperopt, and batch/real-time inference."
+      },
+      domains: [
+        { name: "1. Databricks Machine Learning", weight: "38%", topics: ["ML Runtime", "Databricks AutoML", "Feature Store / Unity Catalog", "MLflow Tracking & Registry"] },
+        { name: "2. Model Development", weight: "31%", topics: ["Spark MLlib Pipelines", "Cross-Validation & Hyperopt", "Distributed Training", "Evaluation Metrics"] },
+        { name: "3. ML Workflows", weight: "19%", topics: ["Data Preprocessing & Imputation", "Feature Selection", "Reproducibility"] },
+        { name: "4. Model Deployment", weight: "12%", topics: ["Batch Inference", "Model Serving Endpoints", "Streaming Inference"] }
+      ]
+    },
+    notes: [],
+    questions: []
+  },
+  "Databricks Certified Machine Learning Professional": {
+    slug: "databricks-ml-professional",
+    examName: "Databricks Certified Machine Learning Professional",
+    aliases: ["Databricks ML Professional", "Databricks Machine Learning Professional"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "Validates enterprise-scale ML engineering, custom MLflow models, automated MLOps pipelines, drift monitoring, and deployment rollouts on Databricks. (59 scored questions, 120 minutes).",
+      questionPattern: {
+        style: "case-study",
+        mix: "75% production MLOps & distributed ML scenarios, 25% architecture & deployment",
+        description: "Advanced scenarios covering custom PyFunc MLflow models, Lakehouse Monitoring for drift, CI/CD for ML, canary/shadow deployments, and distributed training."
+      },
+      domains: [
+        { name: "1. Model Development", weight: "44%", topics: ["Distributed Training (TorchDistributor, Ray)", "Custom MLflow PyFunc Models", "Advanced Feature Engineering", "Experimentation"] },
+        { name: "2. MLOps", weight: "44%", topics: ["CI/CD Model Pipelines", "Unity Catalog Model Registry", "Lakehouse Monitoring & Drift Detection", "Automated Retraining"] },
+        { name: "3. Model Deployment", weight: "12%", topics: ["Real-Time Model Serving", "A/B & Canary Rollouts", "Batch & Streaming Scoring"] }
+      ]
+    },
+    notes: [],
+    questions: []
   }
 };
 
