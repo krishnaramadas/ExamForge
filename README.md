@@ -30,7 +30,7 @@ The 4-step onboarding wizard will guide you through everything:
 | Step | What happens |
 |------|-------------|
 | 1️⃣ Connect AI | Pick **Groq**, **Google Gemini**, or **OpenAI** (switch anytime in Settings) and paste your API key |
-| 2️⃣ Choose Exam | Pick from the 46 built-in exam presets below or enter any custom exam |
+| 2️⃣ Choose Exam | Pick from the 43 built-in exam presets below or enter any custom exam |
 | 3️⃣ Study Material | **Optional** — upload `.txt`/`.md`/`.pdf`/`.docx` notes or skip (Claude tracks preload built-in notes & questions; other exams use AI) |
 | 4️⃣ Exam Config | Set questions per session, time limit, difficulty |
 
@@ -69,7 +69,7 @@ The 4-step onboarding wizard will guide you through everything:
 - **🧱 Databricks:** Generative AI Engineer Associate, Context Engineer Associate, Data Engineer Associate, Data Engineer Professional, Machine Learning Associate, Machine Learning Professional
 - **🔷 Microsoft Azure & GitHub:** Azure Fundamentals (`AZ-900`), Azure Administrator (`AZ-104`), Azure AI Fundamentals (`AI-901`), Azure AI Apps and Agents Developer Associate (`AI-103`), Azure AI Cloud Developer Associate (`AI-200`), Azure MLOps / GenAIOps Solution Expert (`AI-300`), GitHub Agentic AI Developer (`GH-600`)
 - **🧠 NVIDIA:** NVIDIA-Certified Associate: Generative AI LLMs (`NCA-GENL`), NVIDIA-Certified Professional: Generative AI LLMs (`NCP-AAI`), NVIDIA-Certified Professional: AI Infrastructure & Operations (`NCP-AIO`)
-- **❄️ Snowflake / Data & Other:** Snowflake SnowPro Core, Snowflake SnowPro Advanced Data Engineer, dbt Certified Analytics Engineer, Certified Kubernetes Administrator (`CKA`), `PMP` Project Management Professional, `CFA` Level 1, `UPSC` Civil Services Preliminary Examination — plus any custom exam you type in
+- **❄️ Snowflake / Data & Other:** Snowflake SnowPro Core, Snowflake SnowPro Advanced Data Engineer, dbt Certified Analytics Engineer, Certified Kubernetes Administrator (`CKA`) — plus any custom exam you type in
 
 ---
 
