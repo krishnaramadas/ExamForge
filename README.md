@@ -29,29 +29,29 @@ The 4-step onboarding wizard will guide you through everything:
 
 | Step | What happens |
 |------|-------------|
-| 1️⃣ Connect AI | Pick **Groq**, **Google Gemini**, or **OpenAI** (not locked to one provider) and paste your API key |
-| 2️⃣ Choose Exam | Select from **Anthropic Claude, Databricks, AWS, GCP, Azure, NVIDIA, GitHub, SnowPro, PMP, CFA, UPSC** or enter any custom exam |
-| 3️⃣ Study Material | **Optional** — upload notes (PDF/DOCX/TXT) or skip to use AI knowledge + auto-pulled curriculum |
+| 1️⃣ Connect AI | Pick **Groq**, **Google Gemini**, or **OpenAI** (switch anytime in Settings) and paste your API key |
+| 2️⃣ Choose Exam | Pick a preset (**Anthropic Claude, Databricks, AWS, GCP, Azure, NVIDIA, GitHub, SnowPro, PMP, CFA, UPSC**, etc.) or enter a custom exam |
+| 3️⃣ Study Material | **Optional** — upload `.txt`/`.md`/`.pdf`/`.docx` notes or skip (Claude tracks preload built-in notes & questions; other exams use AI) |
 | 4️⃣ Exam Config | Set questions per session, time limit, difficulty |
 
-**Get an API key (use any provider you prefer):**
-- **Groq** (free tier!) → [console.groq.com/keys](https://console.groq.com/keys)
-- **Google Gemini** (free tier!) → [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)
+**Get an API key (use any supported provider):**
+- **Groq** → [console.groq.com/keys](https://console.groq.com/keys)
+- **Google Gemini** → [aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)
 - **OpenAI** → [platform.openai.com/api-keys](https://platform.openai.com/api-keys)
 
-> Your API key is stored only in your browser's local storage. Never sent anywhere except directly to the AI provider.
+> Your API key is stored only in your browser's `localStorage` and sent directly from your browser to the selected AI provider.
 
 ---
 
 ## ✨ Features
 
-- 🎯 **Multi-exam profiles & switcher** — Switch between exams anytime from the sidebar (`⇄`) via dropdown, presets, or custom exam; each profile keeps its own questions, curriculum, study plan, notes, and history
-- 📋 **Auto-pulled latest curriculum** — Automatically fetches official exam domains, weights, and key topics when an exam is selected, or lets you upload (`.txt`, `.md`, `.pdf`, `.docx`) / paste your own curriculum anytime
-- 🧩 **Exam-specific question patterns** — Automatically detects each exam's real-world question style (scenario-based, theoretical/conceptual, case-study trade-offs, or code/SQL/CLI) or lets you override the pattern when generating mock questions
-- 📅 **Personalized study plan** — Generates a day-by-day prep roadmap tailored to your **days left** and **daily study hours**, with progress checkboxes and one-click domain practice
-- 🧠 **Latest AI & Data certifications** — Includes Anthropic Claude (`CCAO-F`, `CCDV-F`, `CCDV-P`, `CCAR-F`, `CCAR-P` — **390 built-in questions, official curricula, study notes & cheat sheets preloaded automatically**), Databricks (`GenAI Engineer`, `Context Engineer`, `DE`, `ML`), AWS AI (`AIF-C01`, `MLA-C02`, `AIP-C01`, `AIB-C01`), Azure AI (`AI-901`, `AI-103`, `AI-200`, `AI-300`), GitHub `GH-600`, and NVIDIA (`NCA-GENL`, `NCP-AAI`, `NCP-AIO`)
-- 📂 **Personal notes optional** — Upload PDF, DOCX, TXT if you have them, or skip completely and prep from AI curriculum + mock exams
-- ✨ **AI Discovery** — Generate questions from AI's exam knowledge (including `groq/compound` models with built-in web search)
+- 🎯 **Multi-exam profiles & switcher** — Switch between exams anytime from the sidebar (`⇄`) via dropdown, presets, or custom exam; each profile keeps its own questions, curriculum, study plan, notes, and history in `localStorage`
+- 📋 **Exam curriculum** — Claude tracks (`CCAO-F`, `CCDV-F`, `CCDV-P`, `CCAR-F`, `CCAR-P`) load a bundled curriculum automatically; for other exams, your configured AI provider generates the curriculum domains & weights (or you can upload `.txt`/`.md`/`.pdf`/`.docx` or paste your own)
+- 🧩 **Question pattern / style control** — Uses the exam's question pattern (scenario-based, theoretical/conceptual, case-study, or code/SQL/CLI) or lets you override it in AI Discovery and the Generate modal
+- 📅 **Study plan generator** — Uses your configured AI provider to build a study roadmap based on **days left** and **daily study hours**, with task checkboxes and one-click domain practice
+- 🧠 **Bundled Claude Certifications pack** — Includes 5 Claude tracks (`CCAO-F`, `CCDV-F`, `CCDV-P`, `CCAR-F`, `CCAR-P`) with 390 questions, domain blueprints, study notes, and cheat sheets from `CLAUDE-CERTIFICATIONS` in `data/claude-certifications.js` (no manual import needed)
+- 📂 **Personal notes optional** — Upload `.txt`, `.md`, `.pdf`, or `.docx` notes if you have them, or skip completely
+- ✨ **AI Discovery** — Generate MCQ questions via your selected provider (**Groq**, **Google Gemini**, or **OpenAI**)
 - ⏱️ **Timed mock exams** — Custom question count, time limit, difficulty
 - 🧭 **Question palette** — Jump between questions, track answered/unanswered
 - 🔍 **Practice mode** — Instant feedback + explanations after each answer
