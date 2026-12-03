@@ -176,13 +176,15 @@ function load() {
 }
 
 function getBuiltInPack(examName) {
-  const packs = window.CLAUDE_CERT_PACK;
-  if (!packs || !examName) return null;
+  if (!examName) return null;
   const target = examName.trim().toLowerCase().replace(/\s+/g, ' ');
-  for (const key of Object.keys(packs)) {
-    const p = packs[key];
-    if (key.toLowerCase().replace(/\s+/g, ' ') === target) return p;
-    if ((p.aliases || []).some(a => a.toLowerCase().replace(/\s+/g, ' ') === target)) return p;
+  const sources = [window.CLAUDE_CERT_PACK, window.BUILTIN_CURRICULA].filter(Boolean);
+  for (const packs of sources) {
+    for (const key of Object.keys(packs)) {
+      const p = packs[key];
+      if (key.toLowerCase().replace(/\s+/g, ' ') === target) return p;
+      if ((p.aliases || []).some(a => a.toLowerCase().replace(/\s+/g, ' ') === target)) return p;
+    }
   }
   return null;
 }
@@ -467,9 +469,12 @@ function obFinish() {
   save();
   launchApp();
 
-  if (hasBuiltIn) {
+  if (hasBuiltIn && STATE.questions.length > 0) {
     showToast(`📚 Loaded built-in curriculum, notes & ${STATE.questions.length} questions for ${STATE.examName}!`, 'success');
     return;
+  }
+  if (hasBuiltIn) {
+    showToast(`📋 Loaded built-in curriculum for ${STATE.examName}!`, 'success');
   }
 
   if (STATE.apiKey) {

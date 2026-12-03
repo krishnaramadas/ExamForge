@@ -81,6 +81,7 @@ The 4-step onboarding wizard will guide you through everything:
 | `app.js` | AI client (Groq/Gemini/OpenAI), exam engine, profiles, curriculum & study plan logic |
 | `style.css` | Full dark-mode design system, scrollable layout & dark-themed dropdowns |
 | `data/claude-certifications.js` | Built-in Claude certifications pack (curricula, study notes, cheat sheets & 390 questions) |
+| `data/builtin-curricula.js` | Built-in curricula pack (GitHub Certified: Agentic AI Developer `GH-600`) |
 | `server.py` | Optional local HTTP server with client error logging to `logs/examforge.log` |
 
 ---
