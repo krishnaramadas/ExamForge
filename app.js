@@ -1895,10 +1895,9 @@ function renderPlanView() {
 
 function getCuratedVideosForExam(examName = STATE.examName) {
   const all = Array.isArray(window.BUILTIN_VIDEOS) ? window.BUILTIN_VIDEOS : [];
-  if (!all.length) return [];
-  const lower = (examName || '').toLowerCase();
-  const matched = all.filter(v => (v.tags || []).some(t => lower.includes(t)));
-  return matched.length ? matched : all;
+  if (!all.length || !examName) return [];
+  const lower = examName.toLowerCase();
+  return all.filter(v => (v.tags || []).some(t => lower.includes(t)));
 }
 
 function getVideosForSection(domain, examVideos) {
@@ -1913,15 +1912,38 @@ function getVideosForSection(domain, examVideos) {
 
 function renderVideoLessons() {
   const listEl = document.getElementById('curated-videos-list');
+  const playerWrap = document.getElementById('lesson-player-wrap');
   const iframe = document.getElementById('lesson-player-iframe');
+  const titleEl = document.getElementById('lesson-player-title');
   if (!listEl) return;
 
-  const videos = getCuratedVideosForExam(STATE.examName);
-  if (!videos.length) {
-    listEl.innerHTML = '<div style="font-size:13px;color:var(--text-muted);">No curated video lessons available for this exam yet.</div>';
+  const domains = STATE.syllabus?.domains || [];
+  if (!domains.length) {
+    if (playerWrap) playerWrap.style.display = 'none';
+    if (iframe) { iframe.src = ''; delete iframe.dataset.videoId; delete iframe.dataset.loadedExam; }
+    if (titleEl) titleEl.textContent = '';
+    listEl.style.display = 'block';
+    listEl.innerHTML = `<div style="padding:16px;border-radius:10px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.3);color:var(--text-secondary);font-size:13.5px;line-height:1.5;">
+      <strong style="color:var(--warning);">⚠️ No video content available until a curriculum is loaded.</strong><br/>
+      If the curriculum isn't automatically fetched, curated videos cannot be accurately matched to your exam. Fetch, upload, or paste your curriculum first.
+      <div style="margin-top:10px;">
+        <button class="btn btn-ghost btn-sm" onclick="showView('study')">📋 Go to Curriculum →</button>
+      </div>
+    </div>`;
     return;
   }
 
+  const videos = getCuratedVideosForExam(STATE.examName);
+  if (!videos.length) {
+    if (playerWrap) playerWrap.style.display = 'none';
+    if (iframe) { iframe.src = ''; delete iframe.dataset.videoId; delete iframe.dataset.loadedExam; }
+    if (titleEl) titleEl.textContent = '';
+    listEl.style.display = 'block';
+    listEl.innerHTML = '<div style="font-size:13px;color:var(--text-muted);">No verified curated videos are bundled for this specific exam yet.</div>';
+    return;
+  }
+
+  if (playerWrap) playerWrap.style.display = 'block';
   if (iframe && (!iframe.dataset.loadedExam || iframe.dataset.loadedExam !== (STATE.examName || 'default'))) {
     iframe.dataset.loadedExam = STATE.examName || 'default';
     streamLessonVideo(videos[0].id, `${videos[0].title} — ${videos[0].channel}`);
@@ -1929,42 +1951,25 @@ function renderVideoLessons() {
   }
 
   const currentId = iframe?.dataset.videoId || videos[0].id;
-  const domains = STATE.syllabus?.domains || [];
-
-  if (domains.length) {
-    listEl.style.display = 'flex';
-    listEl.style.flexDirection = 'column';
-    listEl.style.gap = '12px';
-    listEl.innerHTML = domains.map(d => {
-      const secVideos = getVideosForSection(d, videos);
-      const cardsHtml = secVideos.map(v => {
-        const isPlaying = v.id === currentId;
-        const safeTitle = escHtml(`${v.title} — ${v.channel}`).replace(/'/g, '&#39;');
-        return `<div onclick="streamLessonVideo('${v.id}', '${safeTitle}')" style="padding:10px 12px;border-radius:8px;cursor:pointer;border:1px solid ${isPlaying ? 'var(--accent)' : 'var(--border)'};background:${isPlaying ? 'rgba(99,102,241,0.14)' : 'var(--bg-secondary)'};">
-          <div style="font-size:12.5px;font-weight:600;color:var(--text-primary);margin-bottom:3px;">${isPlaying ? '▶ ' : '🎬 '}${escHtml(v.title)}</div>
-          <div style="font-size:11.5px;color:var(--text-muted);">${escHtml(v.channel)}</div>
-        </div>`;
-      }).join('');
-      return `<div style="padding:12px;border-radius:10px;background:var(--bg-tertiary);border:1px solid var(--border);">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-          <strong style="font-size:13px;color:var(--text-primary);">📋 ${escHtml(d.name)}</strong>
-          ${d.weight ? `<span class="badge badge-accent">${escHtml(d.weight)}</span>` : ''}
-        </div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;">${cardsHtml}</div>
+  listEl.style.display = 'flex';
+  listEl.style.flexDirection = 'column';
+  listEl.style.gap = '12px';
+  listEl.innerHTML = domains.map(d => {
+    const secVideos = getVideosForSection(d, videos);
+    const cardsHtml = secVideos.map(v => {
+      const isPlaying = v.id === currentId;
+      const safeTitle = escHtml(`${v.title} — ${v.channel}`).replace(/'/g, '&#39;');
+      return `<div onclick="streamLessonVideo('${v.id}', '${safeTitle}')" style="padding:10px 12px;border-radius:8px;cursor:pointer;border:1px solid ${isPlaying ? 'var(--accent)' : 'var(--border)'};background:${isPlaying ? 'rgba(99,102,241,0.14)' : 'var(--bg-secondary)'};">
+        <div style="font-size:12.5px;font-weight:600;color:var(--text-primary);margin-bottom:3px;">${isPlaying ? '▶ ' : '🎬 '}${escHtml(v.title)}</div>
+        <div style="font-size:11.5px;color:var(--text-muted);">${escHtml(v.channel)}</div>
       </div>`;
     }).join('');
-    return;
-  }
-
-  listEl.style.display = 'grid';
-  listEl.style.gridTemplateColumns = 'repeat(auto-fill,minmax(250px,1fr))';
-  listEl.style.gap = '10px';
-  listEl.innerHTML = videos.map(v => {
-    const isPlaying = v.id === currentId;
-    const safeTitle = escHtml(`${v.title} — ${v.channel}`).replace(/'/g, '&#39;');
-    return `<div onclick="streamLessonVideo('${v.id}', '${safeTitle}')" style="padding:10px 12px;border-radius:8px;cursor:pointer;border:1px solid ${isPlaying ? 'var(--accent)' : 'var(--border)'};background:${isPlaying ? 'rgba(99,102,241,0.14)' : 'var(--bg-tertiary)'};">
-      <div style="font-size:13px;font-weight:600;color:var(--text-primary);margin-bottom:4px;">${isPlaying ? '▶ ' : '🎬 '}${escHtml(v.title)}</div>
-      <div style="font-size:11.5px;color:var(--text-muted);">${escHtml(v.channel)}</div>
+    return `<div style="padding:12px;border-radius:10px;background:var(--bg-tertiary);border:1px solid var(--border);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <strong style="font-size:13px;color:var(--text-primary);">📋 ${escHtml(d.name)}</strong>
+        ${d.weight ? `<span class="badge badge-accent">${escHtml(d.weight)}</span>` : ''}
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;">${cardsHtml}</div>
     </div>`;
   }).join('');
 }
