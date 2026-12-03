@@ -1430,6 +1430,9 @@ Include 4 to 7 official domains with realistic weights and 4 to 6 key topics per
     };
     save();
     renderSyllabus();
+    const iframe = document.getElementById('lesson-player-iframe');
+    if (iframe) delete iframe.dataset.loadedExam;
+    renderVideoLessons();
     showToast(`📋 Loaded latest curriculum for ${examName}!`, 'success');
     return STATE.syllabus;
   } catch (e) {
@@ -1515,6 +1518,9 @@ ${raw.slice(0, 6000)}`;
   save();
   closeModal('custom-syllabus-modal');
   renderSyllabus();
+  const iframe = document.getElementById('lesson-player-iframe');
+  if (iframe) delete iframe.dataset.loadedExam;
+  renderVideoLessons();
   showToast(`✅ Saved curriculum for ${STATE.examName}!`, 'success');
 }
 
