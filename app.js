@@ -1442,6 +1442,7 @@ Include 4 to 7 official domains with realistic weights and 4 to 6 key topics per
     }
     STATE.syllabus = {
       updatedAt: Date.now(),
+      lastCheckedAt: Date.now(),
       overview: parsed.overview || '',
       questionPattern: parsed.questionPattern || null,
       domains: parsed.domains
@@ -1555,7 +1556,14 @@ function renderSyllabus() {
     </div>`;
     return;
   }
-  if (updatedEl) updatedEl.textContent = `Updated ${formatDate(STATE.syllabus.updatedAt)}`;
+  if (updatedEl) {
+    const lastCheck = STATE.syllabus.lastCheckedAt || STATE.syllabus.updatedAt || 0;
+    const due = (Date.now() - lastCheck) >= 24 * 60 * 60 * 1000;
+    const checkLabel = lastCheck
+      ? (due ? '⏳ Daily check due' : `✅ Checked ${formatDate(lastCheck)}`)
+      : '⏳ Not checked yet';
+    updatedEl.textContent = `Updated ${formatDate(STATE.syllabus.updatedAt)} · ${checkLabel}`;
+  }
   let html = STATE.syllabus.overview
     ? `<p style="font-size:13.5px;color:var(--text-secondary);margin-bottom:14px;line-height:1.5;">${escHtml(STATE.syllabus.overview)}</p>`
     : '';
@@ -1906,8 +1914,59 @@ function nextTriviaQuestion() {
   renderTriviaQuestion();
 }
 
+const DAILY_CHECK_MS = 24 * 60 * 60 * 1000;
+let _curriculumChecking = false;
+
+async function checkCurriculumDailyFreshness(examName = STATE.examName, forceCheck = false) {
+  if (!examName || !STATE.syllabus || !STATE.apiKey || _curriculumChecking) return;
+  const lastCheck = STATE.syllabus.lastCheckedAt || STATE.syllabus.updatedAt || 0;
+  if (!forceCheck && (Date.now() - lastCheck) < DAILY_CHECK_MS) return;
+
+  _curriculumChecking = true;
+  try {
+    const normalizedName = normalizeExamQuery(examName);
+    const currentDomains = (STATE.syllabus.domains || []).map(d => `${d.name} (${d.weight || 'N/A'})`).join('; ');
+    const prompt = `Verify if this curriculum for "${normalizedName}" is still the latest official exam blueprint:
+Current domains: ${currentDomains}
+Return ONLY valid JSON:
+{
+  "upToDate": true,
+  "overview": "Only if upToDate is false, provide updated 1-2 sentence overview",
+  "domains": []
+}
+If there is a newer official exam version or changed domains/weights, set "upToDate": false and provide the updated "domains" array ([{ "name": "...", "weight": "...", "topics": [...] }]). Otherwise set "upToDate": true.`;
+    const resp = await callAI(prompt, `You verify whether certification exam blueprints are current.`);
+    const parsed = parseJsonFromAI(resp);
+    if (parsed && parsed.upToDate === false && Array.isArray(parsed.domains) && parsed.domains.length) {
+      STATE.syllabus = {
+        ...STATE.syllabus,
+        updatedAt: Date.now(),
+        lastCheckedAt: Date.now(),
+        overview: parsed.overview || STATE.syllabus.overview,
+        domains: parsed.domains
+      };
+      save();
+      renderSyllabus();
+      const iframe = document.getElementById('lesson-player-iframe');
+      if (iframe) delete iframe.dataset.loadedExam;
+      renderVideoLessons();
+      showToast(`🔄 Daily check: Curriculum updated to latest for ${examName}!`, 'success');
+    } else {
+      STATE.syllabus.lastCheckedAt = Date.now();
+      save();
+      renderSyllabus();
+      if (forceCheck) showToast(`✅ Curriculum for ${examName} is up to date.`, 'success');
+    }
+  } catch (e) {
+    logEvent('error', 'dailyCurriculumCheck', e.message || 'Daily check failed', { examName });
+  } finally {
+    _curriculumChecking = false;
+  }
+}
+
 function renderStudyView() {
   renderSyllabus();
+  checkCurriculumDailyFreshness(STATE.examName);
 }
 
 function renderPlanView() {
@@ -2095,6 +2154,7 @@ function enterAfterAuth(user) {
     document.getElementById('app').style.display = 'flex';
     updateAllUI();
     showView('dashboard');
+    checkCurriculumDailyFreshness(STATE.examName);
   } else {
     document.getElementById('app').style.display = 'none';
     document.getElementById('onboarding-overlay').style.display = 'flex';
