@@ -1907,7 +1907,7 @@ function renderVideoLessons() {
 
   const videos = getCuratedVideosForExam(STATE.examName);
   if (!videos.length) {
-    listEl.innerHTML = '<div style="font-size:13px;color:var(--text-muted);">Paste any YouTube URL above to stream a lesson.</div>';
+    listEl.innerHTML = '<div style="font-size:13px;color:var(--text-muted);">No curated video lessons available for this exam yet.</div>';
     return;
   }
 
@@ -1947,24 +1947,6 @@ function streamLessonVideo(videoId, title = '') {
       </div>`;
     }).join('');
   }
-}
-
-function extractYouTubeId(raw) {
-  const s = (raw || '').trim();
-  if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
-  const m = s.match(/(?:youtube\.com\/(?:watch\?.*v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-  return m ? m[1] : null;
-}
-
-function playCustomLessonUrl() {
-  const input = document.getElementById('custom-video-url');
-  const id = extractYouTubeId(input?.value);
-  if (!id) {
-    showToast('Please paste a valid YouTube URL or 11-character video ID.', 'error');
-    return;
-  }
-  streamLessonVideo(id, 'Custom YouTube Lesson');
-  showToast('▶ Streaming video lesson!', 'success');
 }
 
 // ═══════════════════════════════════════════════════

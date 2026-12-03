@@ -94,7 +94,7 @@ window.BUILTIN_CURRICULA = {
 window.BUILTIN_VIDEOS = [
   {
     id: "TqC1qOfiVcQ",
-    title: "Claude Agent SDK [Full Workshop] — Thariq Shihipar (Anthropic)",
+    title: "Claude Agent SDK [Full Workshop] — Thariq Shihipar",
     channel: "Anthropic",
     tags: ["claude", "agent", "ccdv", "ccar", "ccao", "anthropic"]
   },
@@ -111,21 +111,63 @@ window.BUILTIN_VIDEOS = [
     tags: ["claude", "agent", "mcp", "ccdv", "ccar", "anthropic"]
   },
   {
+    id: "c3Cn4xYfxJY",
+    title: "AWS Certified Solutions Architect – Associate (SAA-C03) Full Course",
+    channel: "freeCodeCamp.org",
+    tags: ["aws", "saa", "solutions architect", "developer", "sysops", "cloud practitioner"]
+  },
+  {
+    id: "WZeZZ8_W-M4",
+    title: "AWS Certified AI Practitioner (AIF-C01) Full Course",
+    channel: "freeCodeCamp.org",
+    tags: ["aws", "ai practitioner", "aif", "mla", "aip", "aib", "machine learning", "generative ai"]
+  },
+  {
+    id: "OlAmyf8_4O4",
+    title: "Google Cloud Associate Cloud Engineer Full Course",
+    channel: "freeCodeCamp.org",
+    tags: ["google cloud", "gcp", "cloud architect", "cloud engineer", "security", "devops", "network", "workspace", "generative ai leader"]
+  },
+  {
+    id: "2crRF0euwCY",
+    title: "Google Cloud Professional Data Engineer Full Course",
+    channel: "YouTube",
+    tags: ["google cloud", "gcp", "data engineer", "machine learning"]
+  },
+  {
+    id: "FDkIgFUi1y8",
+    title: "Google Cloud Professional Data Engineer Course & Practice",
+    channel: "YouTube",
+    tags: ["google cloud", "gcp", "data engineer"]
+  },
+  {
     id: "0Hd5vYqin7w",
     title: "Databricks Data Engineer Associate Certification Course",
     channel: "freeCodeCamp.org",
-    tags: ["databricks", "spark", "delta", "data engineer", "genai"]
+    tags: ["databricks", "spark", "delta", "data engineer", "genai", "context engineer", "machine learning", "dbt"]
+  },
+  {
+    id: "0Knf9nub4-k",
+    title: "Microsoft Azure Administrator (AZ-104) Study Course",
+    channel: "John Savill",
+    tags: ["azure", "az-104", "az-900", "ai-900", "ai-901", "ai-103", "ai-200", "ai-300"]
+  },
+  {
+    id: "OUb9_Mwyyc4",
+    title: "Snowflake SnowPro Core Full Course",
+    channel: "YouTube",
+    tags: ["snowflake", "snowpro"]
   },
   {
     id: "Fr9GqFwl6NM",
     title: "Certified Kubernetes Administrator (CKA) Full Course",
     channel: "freeCodeCamp.org",
-    tags: ["kubernetes", "cka", "cloud"]
+    tags: ["kubernetes", "cka"]
   },
   {
     id: "ZxxFXLH6Z1g",
     title: "GitHub Copilot & Agentic AI Workflows (GH-600)",
     channel: "YouTube",
-    tags: ["github", "gh-600", "agentic", "copilot", "azure"]
+    tags: ["github", "gh-600", "agentic", "copilot"]
   }
 ];
