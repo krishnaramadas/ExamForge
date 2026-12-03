@@ -1624,13 +1624,17 @@ Return ONLY valid JSON matching this schema:
     {
       "dayLabel": "Day 1" or "Days 1-3",
       "focus": "Short title of what to master",
-      "domain": "Matching syllabus domain name",
+      "domain": "Matching curriculum domain name",
+      "videos": [
+        { "title": "Concise video lesson topic title", "channel": "Recommended channel/creator (e.g. Anthropic, AWS, Google Cloud, Databricks, Microsoft Developer, freeCodeCamp)", "query": "exact YouTube search query for this lesson" }
+      ],
       "tasks": [
         { "text": "Specific actionable study or practice task (with time estimate)", "done": false }
       ]
     }
   ]
-}`;
+}
+Include 1 to 2 curated video lessons per block.`;
     const resp = await callAI(prompt, `You are an expert ${examNameSafe(STATE.examName)} study coach.`);
     const parsed = parseJsonFromAI(resp);
     if (!parsed || !Array.isArray(parsed.days)) throw new Error('Invalid study plan JSON');
@@ -1642,6 +1646,11 @@ Return ONLY valid JSON matching this schema:
         dayLabel: d.dayLabel || 'Study Block',
         focus: d.focus || '',
         domain: d.domain || '',
+        videos: Array.isArray(d.videos) ? d.videos.map(v => ({
+          title: v.title || v.query || 'Video Lesson',
+          channel: v.channel || 'YouTube',
+          query: v.query || `${STATE.examName} ${v.title || d.focus}`
+        })) : [],
         tasks: (d.tasks || []).map(t => ({ text: typeof t === 'string' ? t : (t.text || ''), done: Boolean(t.done) }))
       }))
     };
@@ -1681,19 +1690,34 @@ function renderStudyPlan() {
 
   STATE.studyPlan.days.forEach((day, dIdx) => {
     const safeDomain = escHtml(day.domain || day.focus || '').replace(/'/g, '&#39;');
+    const allDone = (day.tasks || []).length > 0 && (day.tasks || []).every(t => t.done);
+    const videosHtml = (day.videos && day.videos.length)
+      ? `<div style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;">
+          ${day.videos.map(v => {
+            const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(v.query || `${STATE.examName} ${v.title}`)}`;
+            return `<a href="${ytUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:8px;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.25);color:var(--accent-light);font-size:12px;text-decoration:none;">
+              <span>🎬</span><span><strong>${escHtml(v.title)}</strong> · ${escHtml(v.channel || 'YouTube')}</span>
+            </a>`;
+          }).join('')}
+        </div>`
+      : '';
     const tasksHtml = (day.tasks || []).map((t, tIdx) => `
       <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:13.5px;color:${t.done ? 'var(--text-muted)' : 'var(--text-secondary)'};text-decoration:${t.done ? 'line-through' : 'none'};margin-bottom:6px;">
         <input type="checkbox" ${t.done ? 'checked' : ''} onchange="togglePlanTask(${dIdx}, ${tIdx})" style="width:auto;margin-top:3px;accent-color:var(--accent);" />
         <span>${escHtml(t.text)}</span>
       </label>`).join('');
-    html += `<div style="padding:14px;border-radius:10px;background:var(--bg-tertiary);border:1px solid var(--border);">
+    html += `<div style="padding:14px;border-radius:10px;background:var(--bg-tertiary);border:1px solid ${allDone ? 'rgba(16,185,129,0.4)' : 'var(--border)'};">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
         <div>
-          <span class="badge badge-accent" style="margin-right:8px;">${escHtml(day.dayLabel)}</span>
+          <span class="badge ${allDone ? 'badge-success' : 'badge-accent'}" style="margin-right:8px;">${allDone ? '✓ ' : ''}${escHtml(day.dayLabel)}</span>
           <strong style="font-size:14px;color:var(--text-primary);">${escHtml(day.focus)}</strong>
         </div>
-        ${safeDomain ? `<button class="btn btn-ghost btn-sm" onclick="practiceTopic('${safeDomain}')">📝 Practice Focus</button>` : ''}
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="btn ${allDone ? 'btn-success' : 'btn-ghost'} btn-sm" onclick="startDayTrivia(${dIdx})">${allDone ? '🎉 Take Trivia Quiz' : '⚡ Quick Trivia'}</button>
+          ${safeDomain ? `<button class="btn btn-ghost btn-sm" onclick="practiceTopic('${safeDomain}')">📝 Practice Focus</button>` : ''}
+        </div>
       </div>
+      ${videosHtml}
       <div>${tasksHtml}</div>
     </div>`;
   });
@@ -1702,11 +1726,156 @@ function renderStudyPlan() {
 }
 
 function togglePlanTask(dayIdx, taskIdx) {
-  const task = STATE.studyPlan?.days?.[dayIdx]?.tasks?.[taskIdx];
+  const day = STATE.studyPlan?.days?.[dayIdx];
+  const task = day?.tasks?.[taskIdx];
   if (!task) return;
+  const wasAllDone = day.tasks.every(t => t.done);
   task.done = !task.done;
   save();
   renderStudyPlan();
+  const isNowAllDone = day.tasks.length > 0 && day.tasks.every(t => t.done);
+  if (!wasAllDone && isNowAllDone) {
+    showToast(`🎉 ${day.dayLabel} complete! Launching quick trivia quiz...`, 'success');
+    startDayTrivia(dayIdx);
+  }
+}
+
+let TRIVIA_STATE = { questions: [], idx: 0, score: 0, answered: false, title: '' };
+
+async function startDayTrivia(dayIdx) {
+  const day = STATE.studyPlan?.days?.[dayIdx];
+  if (!day) return;
+  const topic = day.domain || day.focus || STATE.examName;
+  const modal = document.getElementById('trivia-modal');
+  const titleEl = document.getElementById('trivia-title');
+  const subEl = document.getElementById('trivia-subtitle');
+  const bodyEl = document.getElementById('trivia-body');
+  const loadingEl = document.getElementById('trivia-loading');
+  const actionsEl = document.getElementById('trivia-actions');
+  if (!modal || !bodyEl) return;
+
+  if (titleEl) titleEl.textContent = day.focus || topic;
+  if (subEl) subEl.textContent = `5-question knowledge check for ${day.dayLabel}`;
+  bodyEl.innerHTML = '';
+  actionsEl.innerHTML = `<button class="btn btn-ghost" onclick="closeModal('trivia-modal')">Close</button>`;
+  modal.classList.add('open');
+
+  // Prefer matching questions already in bank (e.g. bundled Claude questions)
+  const topicLower = topic.toLowerCase();
+  const localMatches = STATE.questions.filter(q =>
+    (q.topic || '').toLowerCase().includes(topicLower) ||
+    topicLower.includes((q.topic || '').toLowerCase())
+  );
+  let pool = shuffle(localMatches).slice(0, 5);
+
+  if (pool.length < 5 && STATE.apiKey) {
+    loadingEl?.classList.add('show');
+    try {
+      const generated = await generateQuestions({
+        examName: STATE.examName,
+        topic,
+        count: 5,
+        difficulty: 'mixed',
+        noteContent: null
+      });
+      pool = generated.slice(0, 5);
+    } catch (e) {
+      if (!pool.length) {
+        bodyEl.innerHTML = `<p style="color:var(--text-secondary);font-size:13.5px;">Could not generate trivia questions. Check your API key in Settings.</p>`;
+        loadingEl?.classList.remove('show');
+        return;
+      }
+    } finally {
+      loadingEl?.classList.remove('show');
+    }
+  } else if (!pool.length && STATE.questions.length) {
+    pool = shuffle(STATE.questions).slice(0, 5);
+  }
+
+  if (!pool.length) {
+    bodyEl.innerHTML = `<p style="color:var(--text-secondary);font-size:13.5px;">Add an API key in Settings (or add questions to your bank) to run a trivia quiz for this block.</p>`;
+    return;
+  }
+
+  TRIVIA_STATE = { questions: pool, idx: 0, score: 0, answered: false, title: day.focus || topic };
+  renderTriviaQuestion();
+}
+
+function renderTriviaQuestion() {
+  const { questions, idx, score } = TRIVIA_STATE;
+  const progEl = document.getElementById('trivia-progress');
+  const bodyEl = document.getElementById('trivia-body');
+  const actionsEl = document.getElementById('trivia-actions');
+  if (!bodyEl) return;
+
+  if (idx >= questions.length) {
+    if (progEl) progEl.textContent = 'Done';
+    const pct = Math.round((score / questions.length) * 100);
+    bodyEl.innerHTML = `<div style="text-align:center;padding:18px 8px;">
+      <div style="font-size:40px;margin-bottom:8px;">${pct >= 80 ? '🏆' : pct >= 60 ? '🎯' : '💪'}</div>
+      <div style="font-size:22px;font-weight:800;color:var(--text-primary);margin-bottom:4px;">${score} / ${questions.length} (${pct}%)</div>
+      <div style="font-size:13.5px;color:var(--text-secondary);">Quick trivia complete for <strong>${escHtml(TRIVIA_STATE.title)}</strong>!</div>
+    </div>`;
+    actionsEl.innerHTML = `<button class="btn btn-primary" onclick="closeModal('trivia-modal')">Done</button>`;
+    return;
+  }
+
+  const q = questions[idx];
+  if (progEl) progEl.textContent = `${idx + 1} / ${questions.length}`;
+  TRIVIA_STATE.answered = false;
+  const optsHtml = ['A', 'B', 'C', 'D'].map(l => `
+    <button class="btn btn-ghost" id="trivia-opt-${l}" onclick="answerTrivia('${l}')"
+      style="justify-content:flex-start;text-align:left;width:100%;padding:10px 14px;white-space:normal;height:auto;">
+      <strong style="margin-right:8px;color:var(--accent-light);">${l}.</strong> ${escHtml((q.options && q.options[l]) || '')}
+    </button>`).join('');
+
+  bodyEl.innerHTML = `
+    <div style="font-size:14.5px;font-weight:600;color:var(--text-primary);margin-bottom:14px;line-height:1.5;">${escHtml(q.question)}</div>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">${optsHtml}</div>
+    <div id="trivia-feedback" style="display:none;padding:10px 12px;border-radius:8px;font-size:13px;line-height:1.45;"></div>`;
+  actionsEl.innerHTML = `<button class="btn btn-ghost" onclick="closeModal('trivia-modal')">Close</button>`;
+}
+
+function answerTrivia(letter) {
+  if (TRIVIA_STATE.answered) return;
+  TRIVIA_STATE.answered = true;
+  const q = TRIVIA_STATE.questions[TRIVIA_STATE.idx];
+  const isCorrect = letter === q.answer;
+  if (isCorrect) TRIVIA_STATE.score++;
+
+  ['A', 'B', 'C', 'D'].forEach(l => {
+    const btn = document.getElementById(`trivia-opt-${l}`);
+    if (!btn) return;
+    btn.disabled = true;
+    if (l === q.answer) {
+      btn.style.borderColor = 'var(--success)';
+      btn.style.background = 'rgba(16,185,129,0.15)';
+    } else if (l === letter && !isCorrect) {
+      btn.style.borderColor = 'var(--danger)';
+      btn.style.background = 'rgba(239,68,68,0.15)';
+    }
+  });
+
+  const fb = document.getElementById('trivia-feedback');
+  if (fb) {
+    fb.style.display = 'block';
+    fb.style.background = isCorrect ? 'rgba(16,185,129,0.1)' : 'rgba(239,68,68,0.1)';
+    fb.style.border = `1px solid ${isCorrect ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}`;
+    fb.innerHTML = `<strong>${isCorrect ? '✅ Correct!' : `❌ Incorrect — Answer: ${q.answer}`}</strong>${q.explanation ? `<div style="margin-top:4px;color:var(--text-secondary);">${escHtml(q.explanation)}</div>` : ''}`;
+  }
+
+  const actionsEl = document.getElementById('trivia-actions');
+  if (actionsEl) {
+    const isLast = TRIVIA_STATE.idx + 1 >= TRIVIA_STATE.questions.length;
+    actionsEl.innerHTML = `
+      <button class="btn btn-ghost" onclick="closeModal('trivia-modal')">Close</button>
+      <button class="btn btn-primary" onclick="nextTriviaQuestion()">${isLast ? 'See Score →' : 'Next Question →'}</button>`;
+  }
+}
+
+function nextTriviaQuestion() {
+  TRIVIA_STATE.idx++;
+  renderTriviaQuestion();
 }
 
 function renderStudyView() {

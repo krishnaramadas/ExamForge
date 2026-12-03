@@ -899,6 +899,25 @@
     </div>
   </div>
 
+  <!-- ────────────────────── QUICK TRIVIA MODAL ────────────────────── -->
+  <div class="modal-overlay" id="trivia-modal">
+    <div class="modal-box" style="max-width:600px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;">
+        <h3 style="margin-bottom:0;">⚡ Quick Trivia: <span id="trivia-title" style="color:var(--accent-light);">Study Check</span></h3>
+        <span class="badge badge-accent" id="trivia-progress">1 / 5</span>
+      </div>
+      <p id="trivia-subtitle" style="margin-bottom:16px;">5-question quick knowledge check for this study block.</p>
+      <div class="ai-generating" id="trivia-loading">
+        <div class="spinner"></div>
+        <span>Generating 5 quick trivia questions...</span>
+      </div>
+      <div id="trivia-body"></div>
+      <div class="modal-actions" id="trivia-actions">
+        <button class="btn btn-ghost" onclick="closeModal('trivia-modal')">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ── TOAST CONTAINER ── -->
   <div id="toast-container"></div>
 
