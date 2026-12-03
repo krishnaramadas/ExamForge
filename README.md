@@ -30,7 +30,7 @@ The 4-step onboarding wizard will guide you through everything:
 | Step | What happens |
 |------|-------------|
 | 1️⃣ Connect AI | Pick **Groq**, **Google Gemini**, or **OpenAI** (switch anytime in Settings) and paste your API key |
-| 2️⃣ Choose Exam | Pick a preset (**Anthropic Claude, Databricks, AWS, GCP, Azure, NVIDIA, GitHub, SnowPro, PMP, CFA, UPSC**, etc.) or enter a custom exam |
+| 2️⃣ Choose Exam | Pick from the 46 built-in exam presets below or enter any custom exam |
 | 3️⃣ Study Material | **Optional** — upload `.txt`/`.md`/`.pdf`/`.docx` notes or skip (Claude tracks preload built-in notes & questions; other exams use AI) |
 | 4️⃣ Exam Config | Set questions per session, time limit, difficulty |
 
@@ -58,6 +58,18 @@ The 4-step onboarding wizard will guide you through everything:
 - 📊 **Results & analytics** — Score history, topic breakdown, full answer review
 - 💾 **Export/import** — Save your question bank as JSON and share it
 - 🤖 **Groq + Gemini + OpenAI** — Switch providers and models any time in Settings
+
+---
+
+## 🎯 Built-in Exam Presets (Matches UI)
+
+- **☁️ Google Cloud:** Professional Cloud Architect, Associate Cloud Engineer, Professional Data Engineer, Professional Machine Learning Engineer, Professional Security Engineer, Professional DevOps Engineer, Professional Network Engineer, Google Workspace Administrator, Generative AI Leader
+- **🌩️ AWS:** Solutions Architect Associate (`SAA-C03`), Developer Associate (`DVA-C02`), SysOps Administrator Associate, Solutions Architect Professional, Cloud Practitioner (`CLF-C02`), AI Practitioner (`AIF-C01`), Machine Learning Engineer Associate (`MLA-C02`), Generative AI Developer Professional (`AIP-C01`), AI Business Strategist (`AIB-C01`)
+- **🤖 Anthropic / Claude** *(bundled curricula, study notes, cheat sheets & 390 questions)*: Claude Certified Associate – Foundations (`CCAO-F`), Claude Certified Developer – Foundations (`CCDV-F`), Claude Certified Developer – Professional (`CCDV-P`), Claude Certified Architect – Foundations (`CCAR-F`), Claude Certified Architect – Professional (`CCAR-P`)
+- **🧱 Databricks:** Generative AI Engineer Associate, Context Engineer Associate, Data Engineer Associate, Data Engineer Professional, Machine Learning Associate, Machine Learning Professional
+- **🔷 Microsoft Azure & GitHub:** Azure Fundamentals (`AZ-900`), Azure Administrator (`AZ-104`), Azure AI Fundamentals (`AI-901`), Azure AI Apps and Agents Developer Associate (`AI-103`), Azure AI Cloud Developer Associate (`AI-200`), Azure MLOps / GenAIOps Solution Expert (`AI-300`), GitHub Agentic AI Developer (`GH-600`)
+- **🧠 NVIDIA:** NVIDIA-Certified Associate: Generative AI LLMs (`NCA-GENL`), NVIDIA-Certified Professional: Generative AI LLMs (`NCP-AAI`), NVIDIA-Certified Professional: AI Infrastructure & Operations (`NCP-AIO`)
+- **❄️ Snowflake / Data & Other:** Snowflake SnowPro Core, Snowflake SnowPro Advanced Data Engineer, dbt Certified Analytics Engineer, Certified Kubernetes Administrator (`CKA`), `PMP` Project Management Professional, `CFA` Level 1, `UPSC` Civil Services Preliminary Examination — plus any custom exam you type in
 
 ---
 
