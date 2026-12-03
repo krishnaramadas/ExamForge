@@ -1379,9 +1379,27 @@ function parseJsonFromAI(responseText) {
   return JSON.parse(jsonStr);
 }
 
+const EXAM_QUERY_ALIASES = {
+  'ncp-aai': 'NVIDIA-Certified Professional: Generative AI LLMs (NCP-GENL)',
+  'ncp-genl': 'NVIDIA-Certified Professional: Generative AI LLMs (NCP-GENL)',
+  'gcp pde': 'Google Cloud Professional Data Engineer',
+  'aws saa': 'AWS Solutions Architect Associate SAA-C03',
+  'gh-600': 'GitHub Certified: Agentic AI Developer (GH-600)'
+};
+
+function normalizeExamQuery(examName) {
+  const raw = (examName || '').trim();
+  const lower = raw.toLowerCase();
+  for (const [alias, canonical] of Object.entries(EXAM_QUERY_ALIASES)) {
+    if (lower === alias || lower.includes(`(${alias})`)) return canonical;
+  }
+  return raw;
+}
+
 async function fetchExamSyllabus(examName = STATE.examName, force = false) {
   if (!examName) return null;
-  if (!force && hydrateBuiltInExamPack(examName) && STATE.syllabus) {
+  const normalizedName = normalizeExamQuery(examName);
+  if (!force && hydrateBuiltInExamPack(normalizedName) && STATE.syllabus) {
     renderSyllabus();
     return STATE.syllabus;
   }
@@ -1395,8 +1413,8 @@ async function fetchExamSyllabus(examName = STATE.examName, force = false) {
   const loading = document.getElementById('syllabus-loading');
   loading?.classList.add('show');
   try {
-    const prompt = `Provide the latest official exam curriculum, domain weights, and real-world question pattern for "${examName}".
-If you do NOT reliably know an official curriculum for "${examName}" (e.g., it is a custom, internal, or unlisted exam), set "unknown": true and "domains": [].
+    const prompt = `Provide the official exam blueprint and study guide domain weights (plus real-world question pattern) for "${normalizedName}".
+If you do NOT reliably know an official exam blueprint for "${normalizedName}" (e.g., it is a custom, internal, or unlisted exam), set "unknown": true and "domains": [].
 Return ONLY valid JSON matching this schema:
 {
   "unknown": false,

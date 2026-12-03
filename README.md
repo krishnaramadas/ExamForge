@@ -70,7 +70,7 @@ The 4-step onboarding wizard will guide you through everything:
 - **🤖 Anthropic / Claude** *(bundled curricula, study notes, cheat sheets & 390 questions)*: Claude Certified Associate – Foundations (`CCAO-F`), Claude Certified Developer – Foundations (`CCDV-F`), Claude Certified Developer – Professional (`CCDV-P`), Claude Certified Architect – Foundations (`CCAR-F`), Claude Certified Architect – Professional (`CCAR-P`)
 - **🧱 Databricks:** Generative AI Engineer Associate, Context Engineer Associate, Data Engineer Associate, Data Engineer Professional, Machine Learning Associate, Machine Learning Professional
 - **🔷 Microsoft Azure & GitHub:** Azure Fundamentals (`AZ-900`), Azure Administrator (`AZ-104`), Azure AI Fundamentals (`AI-901`), Azure AI Apps and Agents Developer Associate (`AI-103`), Azure AI Cloud Developer Associate (`AI-200`), Azure MLOps / GenAIOps Solution Expert (`AI-300`), GitHub Agentic AI Developer (`GH-600`)
-- **🧠 NVIDIA:** NVIDIA-Certified Associate: Generative AI LLMs (`NCA-GENL`), NVIDIA-Certified Professional: Generative AI LLMs (`NCP-AAI`), NVIDIA-Certified Professional: AI Infrastructure & Operations (`NCP-AIO`)
+- **🧠 NVIDIA:** NVIDIA-Certified Associate: Generative AI LLMs (`NCA-GENL`), NVIDIA-Certified Professional: Generative AI LLMs (`NCP-GENL` — *bundled 10-domain curriculum*), NVIDIA-Certified Professional: AI Infrastructure & Operations (`NCP-AIO`)
 - **❄️ Snowflake / Data & Other:** Snowflake SnowPro Core, Snowflake SnowPro Advanced Data Engineer, dbt Certified Analytics Engineer, Certified Kubernetes Administrator (`CKA`) — plus any custom exam you type in
 
 ---
@@ -83,7 +83,7 @@ The 4-step onboarding wizard will guide you through everything:
 | `app.js` | AI client (Groq/Gemini/OpenAI), exam engine, profiles, curriculum & study plan logic |
 | `style.css` | Full dark-mode design system, scrollable layout & dark-themed dropdowns |
 | `data/claude-certifications.js` | Built-in Claude certifications pack (curricula, study notes, cheat sheets & 390 questions) |
-| `data/builtin-curricula.js` | Built-in curricula pack (GitHub Certified: Agentic AI Developer `GH-600`) |
+| `data/builtin-curricula.js` | Built-in curricula & curated videos pack (`GH-600`, `NCP-GENL`, and curated courses) |
 | `server.py` | Optional local HTTP server with client error logging to `logs/examforge.log` |
 
 ---

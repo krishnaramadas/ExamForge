@@ -88,6 +88,40 @@ window.BUILTIN_CURRICULA = {
       }
     ],
     questions: []
+  },
+  "NVIDIA-Certified Professional: Generative AI LLMs (NCP-GENL)": {
+    slug: "nvidia-ncp-genl",
+    examName: "NVIDIA-Certified Professional: Generative AI LLMs (NCP-GENL)",
+    aliases: ["NVIDIA NCP-GENL", "NCP-GENL", "NVIDIA-Certified Professional: Generative AI LLMs (NCP-AAI)", "NVIDIA NCP-AAI"],
+    curriculum: {
+      updatedAt: 1796298300000,
+      overview: "NVIDIA-Certified Professional: Generative AI LLMs (NCP-GENL) covers 10 technical domains across 60–70 questions (120 minutes, Certiverse, 2-year validity), with over half focused on optimization, GPU scaling, prompting, and fine-tuning.",
+      questionPattern: {
+        style: "scenario-based",
+        mix: "65% applied LLM engineering & NVIDIA stack scenarios, 35% transformer & optimization theory",
+        description: "Technical questions testing TensorRT-LLM quantization, multi-GPU parallelism, PEFT/NeMo Customizer fine-tuning, NeMo Curator, Triton/NIM deployment, evaluation metrics, and NeMo Guardrails."
+      },
+      domains: [
+        { name: "1. Model Optimization", weight: "17%", topics: ["Quantization (PTQ, QAT, NVFP4)", "Pruning & Sparsity", "TensorRT-LLM", "Latency & Throughput Tuning"] },
+        { name: "2. GPU Acceleration & Optimization", weight: "14%", topics: ["Multi-GPU Distributed Training", "Tensor & Pipeline Parallelism", "Memory & Batch Optimization", "Performance Profiling"] },
+        { name: "3. Prompt Engineering", weight: "13%", topics: ["Zero/One/Few-Shot Learning", "Chain-of-Thought (CoT)", "Prompt Tuning", "Domain Adaptation & Output Control"] },
+        { name: "4. Fine-Tuning", weight: "13%", topics: ["PEFT (LoRA, QLoRA, p-tuning)", "Supervised Fine-Tuning (SFT)", "RLHF", "NeMo Customizer"] },
+        { name: "5. Data Preparation", weight: "9%", topics: ["Pre-Training Curation", "Deduplication (MinHash, Semantic Embeddings)", "Tokenization & Vocabulary Management", "NeMo Curator"] },
+        { name: "6. Model Deployment", weight: "~9%", topics: ["Containerized Inference Pipelines", "Kubernetes", "NVIDIA Triton Inference Server", "NIM Microservices"] },
+        { name: "7. Production Monitoring & Reliability", weight: "~8%", topics: ["Real-Time Telemetry", "Scaling", "Drift Detection", "Model Updates"] },
+        { name: "8. Evaluation", weight: "7%", topics: ["BLEU & ROUGE", "Perplexity", "Benchmarking", "Error Analysis"] },
+        { name: "9. LLM Architecture", weight: "6%", topics: ["Transformer Internals", "Self-Attention", "Encoder-Decoder vs Decoder-Only Models"] },
+        { name: "10. Safety & Ethics", weight: "5%", topics: ["Hallucination Mitigation", "Bias Auditing", "NeMo Guardrails"] }
+      ]
+    },
+    notes: [
+      {
+        id: "ncp-genl-official-resources",
+        title: "NVIDIA NCP-GENL — Official Certification Portal",
+        text: "# NVIDIA-Certified Professional: Generative AI LLMs (NCP-GENL)\n\n- **Questions:** 60–70 | **Duration:** 120 minutes | **Delivery:** Certiverse | **Validity:** 2 years\n- **Official Portal & Study Guide PDF:** https://www.nvidia.com/en-us/learn/certification/generative-ai-llm-professional/"
+      }
+    ],
+    questions: []
   }
 };
 
