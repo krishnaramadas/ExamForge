@@ -57,7 +57,7 @@ The 4-step onboarding wizard will guide you through everything:
 - 🔍 **Practice mode** — Instant feedback + explanations after each answer
 - 📊 **Results & analytics** — Score history, topic breakdown, full answer review
 - 💾 **Export/import** — Save your question bank as JSON and share it
-- 🎨 **Dark & Light Mode** — Switch between Dark Mode and Light Mode anytime from the sidebar, Profile, Settings, or Sign-Up screen
+- 🎨 **Refreshed v2.0 UI (Dark & Light Mode)** — Cyan/emerald ExamForge v2.0 design system with 1-click Dark & Light Mode switching from the sidebar, Profile, Settings, or Sign-Up screen
 - 👤 **Sign Up, Sign In & Profile section** — Create a local browser account (email + SHA-256 hashed password) or continue as Guest on GitHub Pages, with an editable Profile page (name, target role, bio, study stats, password update, and sign out)
 - 🤖 **Groq + Gemini + OpenAI** — Switch providers and models any time in Settings
 

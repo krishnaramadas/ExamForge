@@ -2,15 +2,16 @@
 
 :root {
   color-scheme: dark;
-  --bg-primary: #0a0e1a;
-  --bg-secondary: #0f1629;
+  --bg-primary: #070b14;
+  --bg-secondary: #0d1322;
+  --bg-tertiary: #11192c;
   --bg-card: rgba(255, 255, 255, 0.04);
   --bg-card-hover: rgba(255, 255, 255, 0.07);
-  --border: rgba(255, 255, 255, 0.08);
-  --border-focus: rgba(99, 102, 241, 0.5);
-  --accent: #6366f1;
-  --accent-light: #818cf8;
-  --accent-glow: rgba(99, 102, 241, 0.3);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-focus: rgba(14, 165, 233, 0.55);
+  --accent: #0ea5e9;
+  --accent-light: #38bdf8;
+  --accent-glow: rgba(14, 165, 233, 0.28);
   --success: #10b981;
   --success-glow: rgba(16, 185, 129, 0.3);
   --danger: #ef4444;
@@ -35,10 +36,10 @@
   --bg-card: rgba(15, 23, 42, 0.03);
   --bg-card-hover: rgba(15, 23, 42, 0.06);
   --border: rgba(15, 23, 42, 0.12);
-  --border-focus: rgba(99, 102, 241, 0.5);
-  --accent: #4f46e5;
-  --accent-light: #4338ca;
-  --accent-glow: rgba(79, 70, 229, 0.2);
+  --border-focus: rgba(2, 132, 199, 0.5);
+  --accent: #0284c7;
+  --accent-light: #0369a1;
+  --accent-glow: rgba(2, 132, 199, 0.2);
   --text-primary: #0f172a;
   --text-secondary: #475569;
   --text-muted: #64748b;
@@ -144,7 +145,7 @@ body {
 .brand-logo .logo-icon {
   width: 36px;
   height: 36px;
-  background: linear-gradient(135deg, var(--accent), #a855f7);
+  background: linear-gradient(135deg, var(--accent), #10b981);
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -404,13 +405,13 @@ body {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--accent), #7c3aed);
+  background: linear-gradient(135deg, var(--accent), #10b981);
   color: white;
   box-shadow: 0 4px 15px var(--accent-glow);
 }
 
 .btn-primary:hover {
-  box-shadow: 0 6px 25px rgba(99, 102, 241, 0.5);
+  box-shadow: 0 6px 25px rgba(14, 165, 233, 0.45);
 }
 
 .btn-success {
