@@ -30,7 +30,7 @@ The 4-step onboarding wizard will guide you through everything:
 | Step | What happens |
 |------|-------------|
 | 1️⃣ Connect AI | Pick **Groq**, **Google Gemini**, or **OpenAI** (switch anytime in Settings) and paste your API key |
-| 2️⃣ Choose Exam | Pick from the 43 built-in exam presets below or enter any custom exam |
+| 2️⃣ Choose Exam | Select from **Anthropic Claude, Databricks, AWS, GCP, Azure, NVIDIA, GitHub, SnowPro, dbt, CKA** (43 presets below) or enter any custom exam |
 | 3️⃣ Study Material | **Optional** — upload `.txt`/`.md`/`.pdf`/`.docx` notes or skip (Claude tracks preload built-in notes & questions; other exams use AI) |
 | 4️⃣ Exam Config | Set questions per session, time limit, difficulty |
 
